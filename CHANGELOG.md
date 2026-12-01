@@ -36,6 +36,10 @@ Platform-level notes that span repos go here (hand-edited; survives regeneration
 
 <!-- AUTO:BEGIN -->
 
+### 2026-12-01
+
+- **intent-eval-core [v0.12.0](https://github.com/jeremylongshore/intent-eval-core/releases/tag/v0.12.0)** — docs(test): refresh verification evidence and required-check proposal
+
 ### 2026-10-27
 
 - **intent-audit-harness [v2.0.0](https://github.com/jeremylongshore/intent-audit-harness/releases/tag/v2.0.0)**
