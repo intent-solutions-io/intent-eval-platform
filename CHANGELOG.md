@@ -36,6 +36,10 @@ Platform-level notes that span repos go here (hand-edited; survives regeneration
 
 <!-- AUTO:BEGIN -->
 
+### 2026-12-02
+
+- **intent-rollout-gate [v1.0.0](https://github.com/jeremylongshore/intent-rollout-gate/releases/tag/v1.0.0)** — feat: consume skill-refiner-pass/v1 rows as advisory enrichment
+
 ### 2026-12-01
 
 - **intent-eval-core [v0.12.0](https://github.com/jeremylongshore/intent-eval-core/releases/tag/v0.12.0)** — docs(test): refresh verification evidence and required-check proposal
