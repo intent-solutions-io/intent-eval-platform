@@ -38,6 +38,7 @@ Platform-level notes that span repos go here (hand-edited; survives regeneration
 
 ### 2026-12-02
 
+- **intent-eval-core [v0.12.1](https://github.com/jeremylongshore/intent-eval-core/releases/tag/v0.12.1)** — fix(tooling): remediate the four affected development dependencies
 - **intent-rollout-gate [v1.0.0](https://github.com/jeremylongshore/intent-rollout-gate/releases/tag/v1.0.0)** — feat: consume skill-refiner-pass/v1 rows as advisory enrichment
 
 ### 2026-12-01
