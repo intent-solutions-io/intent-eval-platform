@@ -7,22 +7,47 @@ on:
   schedule:
     - cron: "0 6 * * 1" # Mondays 06:00 UTC — weekly drift report
   workflow_dispatch: {}
+  pull_request:
+    paths:
+      - "scripts/evals_registry.py"
+      - "scripts/test_evals_registry.py"
+      - ".github/workflows/ecosystem-drift.yml"
   push:
     branches: [main]
     paths:
       - "ecosystem.json"
       - "scripts/ecosystem-drift.py"
+      - "scripts/evals_registry.py"
+      - "scripts/test_evals_registry.py"
       - ".github/workflows/ecosystem-drift.yml"
 
 permissions:
   contents: read # read-only by design — no PR/commit authority
 
 concurrency:
-  group: ecosystem-drift-${{ github.ref }}
+  group: ecosystem-drift-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  registry:
+    name: Verify Evals registry freshness
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Test registry monitor with offline HTTP fixtures
+        run: python3 -m unittest discover -s scripts -p test_evals_registry.py -v
+      - name: Check deployed registry against published Core
+        if: github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/evals_registry.py
+
   drift:
+    if: github.event_name != 'pull_request'
     name: Report ecosystem version drift
     runs-on: ubuntu-latest
     steps:

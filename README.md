@@ -197,9 +197,17 @@ reads the manifest and reports which repos have drifted behind their live upstre
 [`ecosystem-drift`](./.github/workflows/ecosystem-drift.yml) workflow runs it weekly and
 on manifest changes, writing the report to the run summary.
 
-**This is a report-only safe slice.** The checker has read-only permissions, opens no
+The ecosystem version checker has read-only permissions, opens no
 PRs, and mutates nothing — it always exits 0 (drift is advisory). Acting on drift means
 re-verifying upstream and bumping `pinned_version` in `ecosystem.json` via a reviewed PR.
+
+A separate job in the same workflow checks the deployed Evals registry against the
+stable Core release on npm and GitHub. It verifies the advertised version and
+commit, downloads the JSON linked by the reference pages, and compares canonical
+predicate route bytes with the release. A mismatch or unavailable public endpoint
+fails the job. Pull requests run offline fixtures. Scheduled, manual and relevant
+main-branch runs check the live sites. Run it locally with
+`python3 scripts/evals_registry.py`.
 
 `claude-code-plugins` is deliberately listed under `excluded`, not automated: it has
 bespoke in-flight CI/CD, so any future sync automation must be coordinated with that
