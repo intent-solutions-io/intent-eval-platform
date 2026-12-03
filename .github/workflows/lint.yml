@@ -69,3 +69,13 @@ jobs:
         run: |
           bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
           ./actionlint -color
+
+      - name: Check shell scripts and generator portability
+        run: |
+          shellcheck scripts/*.sh
+          if git grep -nE '/(home|Users)/[[:alnum:]_.-]+/' -- scripts; then
+            exit 1
+          else
+            status=$?
+            test "$status" -eq 1
+          fi
