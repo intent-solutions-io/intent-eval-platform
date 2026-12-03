@@ -1,0 +1,396 @@
+{
+  "scope": "Files owned by the umbrella plus four local inputs. Child repositories are independently versioned. Counts include repeated assertions and contextual fragments.",
+  "baseline": "9d38be0e71c9f2872cbf9459973436e2cdc054f4",
+  "files": [
+    {
+      "path": ".beads/.gitignore",
+      "origin": "origin/main",
+      "bytes": 106,
+      "audience": "machine policy, data or metadata",
+      "fragments": {}
+    },
+    {
+      "path": ".beads/redirect",
+      "origin": "origin/main",
+      "bytes": 10,
+      "audience": "machine policy, data or metadata",
+      "fragments": {}
+    },
+    {
+      "path": ".claude/agent-lessons/iep-dashboard-c3-reviewer.lessons.md",
+      "origin": "origin/main",
+      "bytes": 1321,
+      "audience": "specialist lessons",
+      "fragments": {
+        "not an agent instruction": 7,
+        "mechanically enforceable": 11
+      }
+    },
+    {
+      "path": ".claude/agent-lessons/iep-kernel-engineer.lessons.md",
+      "origin": "origin/main",
+      "bytes": 4581,
+      "audience": "specialist lessons",
+      "fragments": {
+        "not an agent instruction": 6,
+        "mechanically enforceable": 46,
+        "restates code or types": 9,
+        "irreducible judgment": 2
+      }
+    },
+    {
+      "path": ".claude/agent-lessons/iep-predicate-integrity-reviewer.lessons.md",
+      "origin": "origin/main",
+      "bytes": 5805,
+      "audience": "specialist lessons",
+      "fragments": {
+        "not an agent instruction": 8,
+        "mechanically enforceable": 59,
+        "irreducible judgment": 9
+      }
+    },
+    {
+      "path": ".claude/agent-lessons/iep-provider-seam-engineer.lessons.md",
+      "origin": "origin/main",
+      "bytes": 1729,
+      "audience": "specialist lessons",
+      "fragments": {
+        "not an agent instruction": 13,
+        "mechanically enforceable": 11,
+        "restates code or types": 2
+      }
+    },
+    {
+      "path": ".claude/agent-lessons/iep-spec-drift-auditor.lessons.md",
+      "origin": "origin/main",
+      "bytes": 2633,
+      "audience": "specialist lessons",
+      "fragments": {
+        "not an agent instruction": 12,
+        "mechanically enforceable": 13,
+        "restates code or types": 4
+      }
+    },
+    {
+      "path": ".claude/agents/iep-dashboard-c3-reviewer.md",
+      "origin": "origin/main",
+      "bytes": 8281,
+      "audience": "specialist definition",
+      "fragments": {
+        "not an agent instruction": 45,
+        "irreducible judgment": 17,
+        "mechanically enforceable": 39,
+        "restates code or types": 5
+      }
+    },
+    {
+      "path": ".claude/agents/iep-kernel-engineer.md",
+      "origin": "origin/main",
+      "bytes": 4005,
+      "audience": "specialist definition",
+      "fragments": {
+        "not an agent instruction": 25,
+        "restates code or types": 4,
+        "mechanically enforceable": 15,
+        "irreducible judgment": 7
+      }
+    },
+    {
+      "path": ".claude/agents/iep-predicate-integrity-reviewer.md",
+      "origin": "origin/main",
+      "bytes": 5958,
+      "audience": "specialist definition",
+      "fragments": {
+        "not an agent instruction": 31,
+        "restates code or types": 1,
+        "mechanically enforceable": 21,
+        "irreducible judgment": 12
+      }
+    },
+    {
+      "path": ".claude/agents/iep-provider-seam-engineer.md",
+      "origin": "origin/main",
+      "bytes": 8457,
+      "audience": "specialist definition",
+      "fragments": {
+        "not an agent instruction": 42,
+        "restates code or types": 16,
+        "mechanically enforceable": 45,
+        "irreducible judgment": 5
+      }
+    },
+    {
+      "path": ".claude/agents/iep-spec-drift-auditor.md",
+      "origin": "origin/main",
+      "bytes": 8100,
+      "audience": "specialist definition",
+      "fragments": {
+        "not an agent instruction": 48,
+        "restates code or types": 7,
+        "mechanically enforceable": 40,
+        "irreducible judgment": 14
+      }
+    },
+    {
+      "path": ".coderabbit.yaml",
+      "origin": "origin/main",
+      "bytes": 2773,
+      "audience": "machine settings and review-agent prompt",
+      "fragments": {
+        "not an agent instruction": 63,
+        "irreducible judgment": 5,
+        "restates code or types": 1,
+        "mechanically enforceable": 7
+      }
+    },
+    {
+      "path": ".github/FUNDING.yml",
+      "origin": "origin/main",
+      "bytes": 49,
+      "audience": "machine policy, data or metadata",
+      "fragments": {}
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "origin": "origin/main",
+      "bytes": 144,
+      "audience": "machine policy, data or metadata",
+      "fragments": {}
+    },
+    {
+      "path": ".github/workflows/aggregate-changelog.yml",
+      "origin": "origin/main",
+      "bytes": 1798,
+      "audience": "CI operating policy",
+      "fragments": {}
+    },
+    {
+      "path": ".github/workflows/codeql.yml",
+      "origin": "origin/main",
+      "bytes": 1155,
+      "audience": "CI operating policy",
+      "fragments": {}
+    },
+    {
+      "path": ".github/workflows/doc-quality.yml",
+      "origin": "origin/main",
+      "bytes": 1338,
+      "audience": "CI operating policy",
+      "fragments": {}
+    },
+    {
+      "path": ".github/workflows/ecosystem-drift.yml",
+      "origin": "origin/main",
+      "bytes": 1939,
+      "audience": "CI operating policy",
+      "fragments": {}
+    },
+    {
+      "path": ".github/workflows/lint.yml",
+      "origin": "origin/main",
+      "bytes": 2231,
+      "audience": "CI operating policy",
+      "fragments": {}
+    },
+    {
+      "path": ".github/workflows/typos.yml",
+      "origin": "origin/main",
+      "bytes": 1134,
+      "audience": "CI operating policy",
+      "fragments": {}
+    },
+    {
+      "path": ".gitignore",
+      "origin": "origin/main",
+      "bytes": 1092,
+      "audience": "machine policy, data or metadata",
+      "fragments": {}
+    },
+    {
+      "path": ".markdownlint-cli2.jsonc",
+      "origin": "origin/main",
+      "bytes": 935,
+      "audience": "machine policy, data or metadata",
+      "fragments": {}
+    },
+    {
+      "path": ".sops.yaml",
+      "origin": "origin/main",
+      "bytes": 359,
+      "audience": "machine policy, data or metadata",
+      "fragments": {}
+    },
+    {
+      "path": ".typos.toml",
+      "origin": "origin/main",
+      "bytes": 1298,
+      "audience": "machine policy, data or metadata",
+      "fragments": {}
+    },
+    {
+      "path": ".vale.ini",
+      "origin": "origin/main",
+      "bytes": 742,
+      "audience": "machine policy, data or metadata",
+      "fragments": {}
+    },
+    {
+      "path": ".vale/styles/config/vocabularies/IS/accept.txt",
+      "origin": "origin/main",
+      "bytes": 1140,
+      "audience": "machine policy, data or metadata",
+      "fragments": {}
+    },
+    {
+      "path": ".vale/styles/config/vocabularies/IS/reject.txt",
+      "origin": "origin/main",
+      "bytes": 215,
+      "audience": "machine policy, data or metadata",
+      "fragments": {}
+    },
+    {
+      "path": ".yamllint",
+      "origin": "origin/main",
+      "bytes": 1405,
+      "audience": "machine policy, data or metadata",
+      "fragments": {}
+    },
+    {
+      "path": "CHANGELOG.md",
+      "origin": "origin/main",
+      "bytes": 15397,
+      "audience": "generated human history",
+      "fragments": {
+        "not an agent instruction": 141,
+        "restates code or types": 9,
+        "mechanically enforceable": 2
+      }
+    },
+    {
+      "path": "LICENSE",
+      "origin": "origin/main",
+      "bytes": 11347,
+      "audience": "legal text",
+      "fragments": {}
+    },
+    {
+      "path": "README.md",
+      "origin": "origin/main",
+      "bytes": 13448,
+      "audience": "human reference",
+      "fragments": {
+        "not an agent instruction": 95,
+        "restates code or types": 60,
+        "mechanically enforceable": 18,
+        "irreducible judgment": 3
+      }
+    },
+    {
+      "path": "ecosystem.json",
+      "origin": "origin/main",
+      "bytes": 2888,
+      "audience": "machine policy, data or metadata",
+      "fragments": {}
+    },
+    {
+      "path": "lychee.toml",
+      "origin": "origin/main",
+      "bytes": 408,
+      "audience": "machine policy, data or metadata",
+      "fragments": {}
+    },
+    {
+      "path": "scripts/aggregate-changelog.mjs",
+      "origin": "origin/main",
+      "bytes": 5978,
+      "audience": "implementation/tests",
+      "fragments": {}
+    },
+    {
+      "path": "scripts/ecosystem-drift.py",
+      "origin": "origin/main",
+      "bytes": 4931,
+      "audience": "implementation/tests",
+      "fragments": {}
+    },
+    {
+      "path": "scripts/evals_registry.py",
+      "origin": "origin/main",
+      "bytes": 6893,
+      "audience": "implementation/tests",
+      "fragments": {}
+    },
+    {
+      "path": "scripts/test_evals_registry.py",
+      "origin": "origin/main",
+      "bytes": 4274,
+      "audience": "implementation/tests",
+      "fragments": {}
+    },
+    {
+      "path": "scripts/wire-ci-secrets.sh",
+      "origin": "origin/main",
+      "bytes": 1798,
+      "audience": "implementation/tests",
+      "fragments": {}
+    },
+    {
+      "path": "secrets.ci.sops.yaml",
+      "origin": "origin/main",
+      "bytes": 1189,
+      "audience": "machine policy, data or metadata",
+      "fragments": {}
+    },
+    {
+      "path": "secrets.example.yaml",
+      "origin": "origin/main",
+      "bytes": 1048,
+      "audience": "machine policy, data or metadata",
+      "fragments": {}
+    },
+    {
+      "path": "AGENTS.md",
+      "origin": "local ignored",
+      "bytes": 2817,
+      "audience": "local root agent instructions",
+      "fragments": {
+        "not an agent instruction": 8,
+        "restates code or types": 22,
+        "mechanically enforceable": 12
+      }
+    },
+    {
+      "path": "CLAUDE.md",
+      "origin": "local ignored",
+      "bytes": 44591,
+      "audience": "local root agent instructions",
+      "fragments": {
+        "not an agent instruction": 261,
+        "restates code or types": 133,
+        "mechanically enforceable": 73,
+        "irreducible judgment": 14
+      }
+    },
+    {
+      "path": "README.local.md",
+      "origin": "local ignored",
+      "bytes": 9813,
+      "audience": "human reference",
+      "fragments": {
+        "not an agent instruction": 29,
+        "irreducible judgment": 14,
+        "restates code or types": 71,
+        "mechanically enforceable": 2
+      }
+    },
+    {
+      "path": ".claude/settings.json",
+      "origin": "local ignored",
+      "bytes": 985,
+      "audience": "local agent permissions",
+      "fragments": {
+        "not an agent instruction": 35
+      }
+    }
+  ]
+}
