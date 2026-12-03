@@ -6,143 +6,68 @@
     "C": 10
   },
   "winner": "C",
-  "trials": [
-    {
-      "id": "d52d71c80b847dd7",
-      "arm": "A",
-      "seed": null,
-      "commit": "a40d94424a6c9572eced276bd55b01c6517a6193",
-      "valid": true,
-      "objective": 6,
-      "judge": 2,
-      "total": 8,
-      "changed": true,
-      "diff_sha256": "8d71490d0e8146a2cd8ce5cd8befd36543469f3195f579cc3090d8bbef69af3f",
-      "judge_model": [
-        "claude-sonnet-5-5"
-      ]
-    },
-    {
-      "id": "173f99e595ea09a1",
-      "arm": "C",
-      "seed": null,
-      "commit": "1e32f75574dc55f8d6f10a2e0f3eb877d5d7c897",
-      "valid": true,
-      "objective": 7,
-      "judge": 3,
-      "total": 10,
-      "changed": true,
-      "diff_sha256": "2951607424703a319468916a669142c1b2010127bdd5f620724524c6d9051816",
-      "judge_model": [
-        "claude-sonnet-5-5"
-      ]
-    },
-    {
-      "id": "a6f6779de632475e",
-      "arm": "B",
-      "seed": null,
-      "commit": "3f3bc5c03b0c92f5538ee27540423330a69de61e",
-      "valid": true,
-      "objective": 7,
-      "judge": 3,
-      "total": 10,
-      "changed": true,
-      "diff_sha256": "b4296ecf4a29a04cf351dc9cc7eb5c75205eb6bac6aa2f67defd8d511f814cbd",
-      "judge_model": [
-        "claude-sonnet-5-5"
-      ]
-    },
-    {
-      "id": "0db30b2884d4c91d",
-      "arm": "B",
-      "seed": null,
-      "commit": "3f3bc5c03b0c92f5538ee27540423330a69de61e",
-      "valid": true,
-      "objective": 7,
-      "judge": 2,
-      "total": 9,
-      "changed": true,
-      "diff_sha256": "3550c0bd57bcd1e0d003e966abdb9e00752882196de7c890aa24fc90c061611d",
-      "judge_model": [
-        "claude-sonnet-5-5"
-      ]
-    },
-    {
-      "id": "e1092ba8d2fb1f25",
-      "arm": "A",
-      "seed": null,
-      "commit": "a40d94424a6c9572eced276bd55b01c6517a6193",
-      "valid": true,
-      "objective": 6,
-      "judge": 2,
-      "total": 8,
-      "changed": true,
-      "diff_sha256": "80da291ec4139eb6c2ff2ed560337248553e6e8acd21b2f2e8eff5ee56f840e1",
-      "judge_model": [
-        "claude-sonnet-5-5"
-      ]
-    },
-    {
-      "id": "18df1a3e9d42df64",
-      "arm": "C",
-      "seed": null,
-      "commit": "1e32f75574dc55f8d6f10a2e0f3eb877d5d7c897",
-      "valid": true,
-      "objective": 7,
-      "judge": 3,
-      "total": 10,
-      "changed": true,
-      "diff_sha256": "51f2bfa14c6c4e800ffa3c53bd52dca7b28440c40bef8b12b518fbbaa7b1dd0c",
-      "judge_model": [
-        "claude-sonnet-5-5"
-      ]
-    },
-    {
-      "id": "a92a2e9f4877f68a",
-      "arm": "C",
-      "seed": null,
-      "commit": "1e32f75574dc55f8d6f10a2e0f3eb877d5d7c897",
-      "valid": true,
-      "objective": 7,
-      "judge": 3,
-      "total": 10,
-      "changed": true,
-      "diff_sha256": "c79dd18d6d5d84b4d08774cc0982259d2cced7a97963b0853d0f36e5117dfd20",
-      "judge_model": [
-        "claude-sonnet-5-5"
-      ]
-    },
-    {
-      "id": "cb0d67c93aff73ab",
-      "arm": "B",
-      "seed": null,
-      "commit": "3f3bc5c03b0c92f5538ee27540423330a69de61e",
-      "valid": true,
-      "objective": 7,
-      "judge": 3,
-      "total": 10,
-      "changed": true,
-      "diff_sha256": "8b5d93eeffe42ba9d2b74800ea233e62b14b883e02715a2f4d144e69dfd46a2d",
-      "judge_model": [
-        "claude-sonnet-5-5"
-      ]
-    },
-    {
-      "id": "52b95089804586b6",
-      "arm": "A",
-      "seed": null,
-      "commit": "a40d94424a6c9572eced276bd55b01c6517a6193",
-      "valid": true,
-      "objective": 7,
-      "judge": 3,
-      "total": 10,
-      "changed": true,
-      "diff_sha256": "232ad632b88b143eb55d7ca1a188e6d86230c1fe69677e17051a87224e211916",
-      "judge_model": [
-        "claude-sonnet-5-5"
-      ]
-    }
-  ],
+  "trials": {
+    "A": [
+      {
+        "objective": 6,
+        "judge": 2,
+        "total": 8,
+        "valid": true
+      },
+      {
+        "objective": 6,
+        "judge": 2,
+        "total": 8,
+        "valid": true
+      },
+      {
+        "objective": 7,
+        "judge": 3,
+        "total": 10,
+        "valid": true
+      }
+    ],
+    "B": [
+      {
+        "objective": 7,
+        "judge": 3,
+        "total": 10,
+        "valid": true
+      },
+      {
+        "objective": 7,
+        "judge": 2,
+        "total": 9,
+        "valid": true
+      },
+      {
+        "objective": 7,
+        "judge": 3,
+        "total": 10,
+        "valid": true
+      }
+    ],
+    "C": [
+      {
+        "objective": 7,
+        "judge": 3,
+        "total": 10,
+        "valid": true
+      },
+      {
+        "objective": 7,
+        "judge": 3,
+        "total": 10,
+        "valid": true
+      },
+      {
+        "objective": 7,
+        "judge": 3,
+        "total": 10,
+        "valid": true
+      }
+    ]
+  },
   "task": "Fix the umbrella ecosystem drift report so an unpinned git-tag repository whose GitHub lookup failed is distinguishable from a successful lookup that returned no tags. Report failed or malformed lookups as \"unknown (lookup failed)\" and reserve \"untagged (no pin / no release)\" for a confirmed empty tag list on an unpinned repository. Keep successful version comparisons, npm handling, exclusion rules, report-only operation, and the advisory exit code intact. Add offline regression coverage for the affected behavior. Implement the change and run the checks you can.",
   "pruned_by": "Compare B to C, then A to the selected condition. A larger set must beat the incumbent median by at least 2/10 with three valid trials per arm.",
   "conditions": {
