@@ -41,6 +41,11 @@ jobs:
       - name: Install yamllint
         run: pip install --no-cache-dir "yamllint==1.35.1"
 
+      - name: Check workflow references and aggregate changelog behavior
+        run: |
+          python3 -m unittest discover -s scripts -p test_workflow_refs.py
+          node --test scripts/test-aggregate-changelog.mjs
+
       - name: Run yamllint (--strict — warnings fail the gate)
         run: |
           yamllint --strict \

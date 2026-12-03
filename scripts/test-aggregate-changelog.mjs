@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { delimiter, join } from 'node:path';
+import test from 'node:test';
+
+test('publish a complete deterministic changelog or preserve the previous bytes', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'aggregate-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'scripts'));
+  const script = join(root, 'scripts/aggregate-changelog.mjs');
+  copyFileSync(new URL('./aggregate-changelog.mjs', import.meta.url), script);
+  const change = join(root, 'CHANGELOG.md');
+  const manifest = join(root, 'ecosystem.json');
+  const original = 'intro\n<!-- AUTO:BEGIN -->\nprevious\n<!-- AUTO:END -->\nfooter\n';
+  const repo = { name: 'one', gh: 'test/one' };
+  const inventory = { repos: [repo, { name: 'two', gh: 'test/two' }], excluded: [] };
+  writeFileSync(change, original);
+  writeFileSync(manifest, JSON.stringify(inventory));
+  writeFileSync(join(root, 'gh'), `#!/usr/bin/env node
+const [api, path, paginate, slurp] = process.argv.slice(2);
+if (api !== 'api' || paginate !== '--paginate' || slurp !== '--slurp') process.exit(2);
+if (path === 'repos/test/one/releases') {
+  console.log(JSON.stringify([[{draft:false, published_at:'2026-10-11T00:00:00Z', tag_name:'v2', name:'Fix $& rendering', html_url:'https://github.com/test/one/releases/tag/v2'}], [{draft:true}]]));
+} else if (process.env.RESPONSE === 'failure') process.exit(1);
+else console.log(process.env.RESPONSE);
+`, { mode: 0o755 });
+  const run = (response) => execFileSync(process.execPath, [script], {
+    env: { ...process.env, PATH: root + delimiter + process.env.PATH, RESPONSE: response },
+    stdio: 'pipe', encoding: 'utf8',
+  }).trim();
+  for (const response of ['failure', '', '{}', '[]', '[[{}]]']) {
+    assert.throws(() => run(response));
+    assert.equal(readFileSync(change, 'utf8'), original);
+  }
+  assert.equal(run('[[]]'), 'changed');
+  const complete = readFileSync(change, 'utf8');
+  assert.match(complete, /Fix \$& rendering/);
+  assert.match(complete, /Pre-release.*two/);
+  assert.equal(run('[[]]'), 'no-change');
+  for (const invalid of [{}, { repos: [], excluded: [] }, { ...inventory, excluded: [repo] },
+    { ...inventory, repos: [repo, repo] }]) {
+    writeFileSync(manifest, JSON.stringify(invalid));
+    assert.throws(() => run('[[]]'));
+    assert.equal(readFileSync(change, 'utf8'), complete);
+  }
+});
