@@ -54,6 +54,17 @@ class RegistryMonitorTest(unittest.TestCase):
     def test_clean(self):
         self.assertIn("1 canonical routes verified", check(self.fetch))
 
+    def test_labs_origin_is_for_readers_only(self):
+        page, html = self.resources[self.home]
+        self.resources[page] = (page, html + b'<a href="https://labs.intentsolutions.io/">Labs</a>')
+        self.assertIn("1 canonical routes verified", check(self.fetch))
+        url = self.base + "index.json"
+        index = json.loads(self.resources[url][1])
+        index["schemas"]["gate-result"]["uri"] = "https://labs.intentsolutions.io/gate-result/v1"
+        self.resources[url] = (url, json.dumps(index).encode())
+        with self.assertRaisesRegex(Drift, "invalid released predicate URI"):
+            check(self.fetch)
+
     def test_missing_live_route(self):
         del self.resources[self.route]
         with self.assertRaisesRegex(Drift, "404"):

@@ -9,8 +9,11 @@ on:
   workflow_dispatch: {}
   pull_request:
     paths:
+      - "ecosystem.json"
+      - "scripts/ecosystem-drift.py"
       - "scripts/evals_registry.py"
       - "scripts/test_evals_registry.py"
+      - "scripts/test_ecosystem_drift.py"
       - ".github/workflows/ecosystem-drift.yml"
   push:
     branches: [main]
@@ -19,6 +22,7 @@ on:
       - "scripts/ecosystem-drift.py"
       - "scripts/evals_registry.py"
       - "scripts/test_evals_registry.py"
+      - "scripts/test_ecosystem_drift.py"
       - ".github/workflows/ecosystem-drift.yml"
 
 permissions:
@@ -38,6 +42,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - name: Test advisory report with offline upstream fixtures
+        run: python3 -m unittest discover -s scripts -p test_ecosystem_drift.py -v
       - name: Test registry monitor with offline HTTP fixtures
         run: python3 -m unittest discover -s scripts -p test_evals_registry.py -v
       - name: Check deployed registry against published Core

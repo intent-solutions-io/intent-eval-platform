@@ -17,9 +17,8 @@ GITHUB_TOKEN from env for higher rate limits). Soft-fails per repo.
 """
 import json
 import os
-import sys
 import urllib.request
-import urllib.error
+from http.client import HTTPException
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MANIFEST = os.path.join(HERE, "..", "ecosystem.json")
@@ -39,31 +38,39 @@ def _get_json(url, headers=None, timeout=15):
         return json.load(r)
 
 
+class LookupFailure(ValueError):
+    """The upstream response does not establish a release state."""
+
+
 def npm_latest(pkg):
     if not pkg:
-        return None
-    try:
-        return _get_json(f"https://registry.npmjs.org/{pkg}/latest").get("version")
-    except (urllib.error.URLError, ValueError, TimeoutError):
-        return None
+        raise LookupFailure("missing package")
+    data = _get_json(f"https://registry.npmjs.org/{pkg}/latest")
+    if not isinstance(data, dict) or not isinstance(data.get("version"), str) or not data["version"]:
+        raise LookupFailure("npm latest response lacks a version")
+    return data["version"]
 
 
 def newest_tag(gh):
     if not gh:
-        return None
-    headers = {"Accept": "application/vnd.github+json"}  # UA centralized in _get_json
+        raise LookupFailure("missing repository")
+    headers = {"Accept": "application/vnd.github+json"}
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    try:
-        tags = _get_json(f"https://api.github.com/repos/{gh}/tags", headers=headers)
-        return tags[0]["name"] if tags else None
-    except (urllib.error.URLError, ValueError, TimeoutError, KeyError, IndexError):
+    tags = _get_json(f"https://api.github.com/repos/{gh}/tags", headers=headers)
+    if not isinstance(tags, list):
+        raise LookupFailure("invalid tags response")
+    if not tags:
         return None
+    first = tags[0]
+    if not isinstance(first, dict) or not isinstance(first.get("name"), str) or not first["name"]:
+        raise LookupFailure("tag lacks a name")
+    return first["name"]
 
 
 def _norm(v):
-    return v.lstrip("v") if isinstance(v, str) else v
+    return v.removeprefix("v") if isinstance(v, str) else v
 
 
 def resolve(repo):
@@ -72,33 +79,43 @@ def resolve(repo):
         return npm_latest(repo.get("package"))
     if src == "git-tag":
         return newest_tag(repo.get("gh"))
-    return None
+    raise LookupFailure("unrecognized version source")
 
 
 def status_for(pinned, latest):
     if pinned is None and latest is None:
-        return "untagged (no pin / no release)"
+        return "untagged (no pin / no upstream tag)"
     if latest is None:
-        return "unknown (lookup failed)"
+        return "no upstream tag"
     if pinned is None:
-        return "untagged (no pin)"
+        return "unpinned"
     if _norm(pinned) == _norm(latest):
         return "current"
-    return "BEHIND"
+    return "pin differs"
 
 
 def main():
     with open(MANIFEST, encoding="utf-8") as f:
         doc = json.load(f)
 
-    rows, behind = [], 0
+    excluded = doc.get("excluded", [])
+    excluded_names = {entry["name"].casefold() for entry in excluded if entry.get("name")}
+    excluded_slugs = {entry["gh"].casefold() for entry in excluded if entry.get("gh")}
+    rows, differing = [], 0
     for repo in doc.get("repos", []):
         if repo.get("automation") != "report-only":
             continue
-        latest = resolve(repo)
-        st = status_for(repo.get("pinned_version"), latest)
-        if st == "BEHIND":
-            behind += 1
+        if (repo.get("name", "").casefold() in excluded_names
+                or repo.get("gh", "").casefold() in excluded_slugs):
+            continue
+        try:
+            latest = resolve(repo)
+            st = status_for(repo.get("pinned_version"), latest)
+        except (OSError, HTTPException, ValueError) as error:
+            latest = "—"
+            st = f"unverifiable ({type(error).__name__})"
+        if st == "pin differs":
+            differing += 1
         rows.append((repo.get("name", "unknown"), repo.get("version_source", "—"),
                      str(repo.get("pinned_version")), str(latest), st))
 
@@ -106,13 +123,12 @@ def main():
     lines.append(f"# Ecosystem drift report (report-only) — manifest v{doc.get('manifest_version')}")
     lines.append("")
     lines.append(f"Mode: **{doc.get('automation', {}).get('mode')}** · auto-PR: "
-                 f"**{doc.get('automation', {}).get('auto_pr')}** · repos behind: **{behind}**")
+                 f"**{doc.get('automation', {}).get('auto_pr')}** · differing pins: **{differing}**")
     lines.append("")
     lines.append("| Repo | Source | Pinned | Latest upstream | Status |")
     lines.append("|------|--------|--------|-----------------|--------|")
     for name, src, pinned, latest, st in rows:
         lines.append(f"| {name} | {src} | {pinned} | {latest} | {st} |")
-    excluded = doc.get("excluded", [])
     if excluded:
         lines.append("")
         lines.append("## Excluded from automation (skipped by design)")
@@ -134,8 +150,8 @@ def main():
             pass
 
     # Advisory: never any exit-code authority.
-    sys.exit(0)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
