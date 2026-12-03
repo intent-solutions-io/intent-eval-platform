@@ -30,7 +30,11 @@ else console.log(process.env.RESPONSE);
     env: { ...process.env, PATH: root + delimiter + process.env.PATH, RESPONSE: response },
     stdio: 'pipe', encoding: 'utf8',
   }).trim();
-  for (const response of ['failure', '', '{}', '[]', '[[{}]]']) {
+  const malformedDates = ['2026-99-99T', '2026-02-30T00:00:00Z', '2026-12-02T24:00:00Z'].map(
+    (published_at) => JSON.stringify([[{ draft: false, published_at, tag_name: 'v1',
+      html_url: 'https://github.com/test/two/releases/tag/v1' }]]),
+  );
+  for (const response of ['failure', '', '{}', '[]', '[[{}]]', ...malformedDates]) {
     assert.throws(() => run(response));
     assert.equal(readFileSync(change, 'utf8'), original);
   }

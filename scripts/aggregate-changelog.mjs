@@ -58,6 +58,14 @@ function finalize(raw, tag) {
   return s.length > 160 ? s.slice(0, 157).trimEnd() + '…' : s;
 }
 
+function isPublishedTimestamp(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?Z$/.test(value)) {
+    return false;
+  }
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value.slice(0, 10);
+}
+
 /** Fetch all (non-draft, published) releases for a repo via the gh CLI. */
 function fetchReleases(ghSlug) {
   let raw;
@@ -78,7 +86,7 @@ function fetchReleases(ghSlug) {
   for (const release of pages.flat()) {
     if (release?.draft === true) continue;
     if (release?.draft !== false || !release.tag_name?.trim() ||
-        !/^\d{4}-\d{2}-\d{2}T/.test(release.published_at) ||
+        !isPublishedTimestamp(release.published_at) ||
         !release.html_url?.startsWith(`https://github.com/${ghSlug}/releases/`)) {
       throw new Error(`Invalid published release for ${ghSlug}`);
     }
