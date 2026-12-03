@@ -193,7 +193,7 @@ on any individual repo for push notifications.
 [`ecosystem.json`](./ecosystem.json) is the machine-readable map of the six platform
 repos — each repo's kind, its release channel (npm or git tag), and the **pinned
 version** the platform considers current. [`scripts/ecosystem-drift.py`](./scripts/ecosystem-drift.py)
-reads the manifest and reports which repos have drifted behind their live upstream. The
+reports which pins differ from the observed upstream versions and which lookups failed. The
 [`ecosystem-drift`](./.github/workflows/ecosystem-drift.yml) workflow runs it weekly and
 on manifest changes, writing the report to the run summary.
 
