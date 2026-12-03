@@ -66,6 +66,16 @@ class DriftReportTest(unittest.TestCase):
                 report, _ = self.report([repo], [response])
                 self.assertIn("unverifiable", report)
 
+    def test_npm_behavior_is_independent_of_git_tag_absence(self):
+        repos = [dict(git_repo(name, pin), version_source="npm", package="@org/pkg")
+                 for name, pin in [("no-pin", None), ("current", "1"), ("different", "2"), ("offline", None)]]
+        report, urls = self.report(repos, [{"version": "1"}] * 3 + [TimeoutError()])
+        rows = [line for line in report.splitlines() if line.startswith("| ")][1:]
+        for row, label in zip(rows, ["unpinned", "current", "pin differs", "unverifiable"], strict=True):
+            self.assertIn(label, row)
+            self.assertNotIn("no upstream tag", row)
+        self.assertEqual(urls, ["https://registry.npmjs.org/@org/pkg/latest"] * 4)
+
     def test_exclusion_wins_by_name_or_github_identity_before_lookup(self):
         excluded = [git_repo("private")]
         renamed = dict(git_repo("alias"), gh="ORG/PRIVATE")
