@@ -27,6 +27,7 @@
     },
     {
       "name": "intent-audit-harness",
+      "checkout_dir": "audit-harness",
       "gh": "jeremylongshore/intent-audit-harness",
       "kind": "polyglot-cli",
       "version_source": "npm",
@@ -36,6 +37,7 @@
     },
     {
       "name": "j-rig-skill-binary-eval",
+      "checkout_dir": "j-rig-binary-eval",
       "gh": "jeremylongshore/j-rig-skill-binary-eval",
       "kind": "node-monorepo",
       "version_source": "git-tag",

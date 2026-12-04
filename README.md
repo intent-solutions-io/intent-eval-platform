@@ -104,13 +104,15 @@ sigstore signs them. Add a new emitter and it plugs into the whole platform for 
 
 ## See it live
 
-A real signed result is published right now:
+The Phase A.0 benchmark has a signed historical record. The subsequent input
+audit found that this run does not establish comparative effectiveness.
 
-- **Scorecard:** [labs.intentsolutions.io/eval-sets/j-rig-bench/](https://labs.intentsolutions.io/eval-sets/j-rig-bench/)
-- **Plain-English walkthrough** (what we did, how, and the proof): [/eval-sets/j-rig-bench/phase-a0/](https://labs.intentsolutions.io/eval-sets/j-rig-bench/phase-a0/)
-- **The public receipt** (raw Rekor transparency-log entry): [rekor.sigstore.dev · logIndex 1689291334](https://rekor.sigstore.dev/api/v1/log/entries?logIndex=1689291334)
+- The [scorecard](https://labs.intentsolutions.io/eval-sets/j-rig-bench/) links to the [correction and reproducible audit](https://labs.intentsolutions.io/eval-sets/j-rig-bench/phase-a0/).
+- The Lab signing workflow signed the [original Evidence Bundle](https://github.com/jeremylongshore/intent-eval-lab/blob/8485827364e67cbc9f91a023a576cf2ad570836c/evidence/phase-a-0-baseline/evidence-bundle.json). Its [Sigstore bundle](https://github.com/jeremylongshore/intent-eval-lab/blob/8485827364e67cbc9f91a023a576cf2ad570836c/evidence/phase-a-0-baseline/evidence-bundle.sigstore.json) records [Rekor entry 1689291334](https://rekor.sigstore.dev/api/v1/log/entries?logIndex=1689291334).
 
-You don't have to trust any of it — that's the point. Verify it yourself.
+With Python 3 and Cosign 2.6.1 installed, run `python3 scripts/benchmark_receipt.py`
+to check the original bytes against the signing workflow identity, match the
+archived entry to public Rekor, and check the scorecard and walkthrough links.
 
 ---
 
