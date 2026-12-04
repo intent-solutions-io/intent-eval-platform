@@ -25,4 +25,5 @@ jobs:
         working-directory: evidence/release-decisions-2026-12-04
         run: |
           python3 -B -m unittest test_scoring test_verify
-          python3 -B verify.py
+          python3 -B verify.py same-host-replay.jsonl
+          python3 -B replay_control.py --check-only
