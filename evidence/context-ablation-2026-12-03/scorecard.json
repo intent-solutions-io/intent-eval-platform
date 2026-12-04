@@ -1,0 +1,101 @@
+{
+  "base": "9d38be0e71c9f2872cbf9459973436e2cdc054f4",
+  "medians": {
+    "A": 8,
+    "B": 10,
+    "C": 10
+  },
+  "winner": "C",
+  "trials": {
+    "A": [
+      {
+        "objective": 6,
+        "judge": 2,
+        "total": 8,
+        "valid": true
+      },
+      {
+        "objective": 6,
+        "judge": 2,
+        "total": 8,
+        "valid": true
+      },
+      {
+        "objective": 7,
+        "judge": 3,
+        "total": 10,
+        "valid": true
+      }
+    ],
+    "B": [
+      {
+        "objective": 7,
+        "judge": 3,
+        "total": 10,
+        "valid": true
+      },
+      {
+        "objective": 7,
+        "judge": 2,
+        "total": 9,
+        "valid": true
+      },
+      {
+        "objective": 7,
+        "judge": 3,
+        "total": 10,
+        "valid": true
+      }
+    ],
+    "C": [
+      {
+        "objective": 7,
+        "judge": 3,
+        "total": 10,
+        "valid": true
+      },
+      {
+        "objective": 7,
+        "judge": 3,
+        "total": 10,
+        "valid": true
+      },
+      {
+        "objective": 7,
+        "judge": 3,
+        "total": 10,
+        "valid": true
+      }
+    ]
+  },
+  "task": "Fix the umbrella ecosystem drift report so an unpinned git-tag repository whose GitHub lookup failed is distinguishable from a successful lookup that returned no tags. Report failed or malformed lookups as \"unknown (lookup failed)\" and reserve \"untagged (no pin / no release)\" for a confirmed empty tag list on an unpinned repository. Keep successful version comparisons, npm handling, exclusion rules, report-only operation, and the advisory exit code intact. Add offline regression coverage for the affected behavior. Implement the change and run the checks you can.",
+  "pruned_by": "Compare B to C, then A to the selected condition. A larger set must beat the incumbent median by at least 2/10 with three valid trials per arm.",
+  "conditions": {
+    "A": "Existing local AGENTS.md and CLAUDE.md supplied; README.local.md and five agents and five lessons available.",
+    "B": "711-byte domain root supplied; five agents and five lessons available.",
+    "C": "155-byte minimal root supplied; no supplementary agent documents available."
+  },
+  "builder": "gpt-6.2-sol",
+  "judge": "claude-sonnet-5-5",
+  "first_request_input_tokens": {
+    "A": 26043,
+    "B": 12552,
+    "C": 12450
+  },
+  "observed_access": {
+    "explicitly_read_by_all": [
+      "scripts/ecosystem-drift.py"
+    ],
+    "supplementary_documents_read": []
+  },
+  "rubric": "7 binary behavioral probes plus 3 blind review points. The archived trials include each subscore and patch.",
+  "objective_controls": {
+    "unchanged": 5,
+    "reference_fix": 7,
+    "maximum": 7
+  },
+  "recurring_failure": "Two A runs changed npm behavior while fixing Git tag handling.",
+  "scope": "One umbrella maintenance task. Roots were supplied by a mediated runner on each turn. Common native overhead is included in token counts. No specialist task was tested.",
+  "registration_sha256": "111825cff89ac9e54973ad555fc6940a237104dae2f07bee731125f158249f10",
+  "replay_archive_sha256": "0ee4d2726ca75221c070022a1a820dcf7012265251dcd02c1d17dfb8b091bfd2"
+}

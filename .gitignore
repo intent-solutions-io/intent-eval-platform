@@ -22,7 +22,6 @@ secrets.*.yaml
 # Maintainer-local operating notes and tool permissions (internal pointers,
 # not platform documentation). Public docs live in README.md and each repo.
 /CLAUDE.md
-/AGENTS.md
 /README.local.md
 /.claude/settings.json
 /.claude/settings.local.json

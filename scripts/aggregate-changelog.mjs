@@ -58,11 +58,19 @@ function finalize(raw, tag) {
   return s.length > 160 ? s.slice(0, 157).trimEnd() + '…' : s;
 }
 
+function isPublishedTimestamp(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?Z$/.test(value)) {
+    return false;
+  }
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value.slice(0, 10);
+}
+
 /** Fetch all (non-draft, published) releases for a repo via the gh CLI. */
 function fetchReleases(ghSlug) {
   let raw;
   try {
-    raw = execFileSync('gh', ['api', `repos/${ghSlug}/releases`, '--paginate'], {
+    raw = execFileSync('gh', ['api', `repos/${ghSlug}/releases`, '--paginate', '--slurp'], {
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
     });
@@ -70,19 +78,39 @@ function fetchReleases(ghSlug) {
     const msg = err && err.stderr ? String(err.stderr) : String(err);
     throw new Error(`gh api failed for ${ghSlug}: ${msg.trim()}`);
   }
-  // --paginate concatenates JSON arrays; join them into one.
-  const arrays = raw
-    .split(/\n(?=\[)/)
-    .map((chunk) => chunk.trim())
-    .filter(Boolean)
-    .map((chunk) => JSON.parse(chunk));
-  const releases = [].concat(...arrays);
-  return releases.filter((r) => !r.draft && r.published_at);
+  const pages = JSON.parse(raw);
+  if (!Array.isArray(pages) || pages.length === 0 || !pages.every(Array.isArray)) {
+    throw new Error(`Expected release pages for ${ghSlug}`);
+  }
+  const published = [];
+  for (const release of pages.flat()) {
+    if (release?.draft === true) continue;
+    if (release?.draft !== false || !release.tag_name?.trim() ||
+        !isPublishedTimestamp(release.published_at) ||
+        !release.html_url?.startsWith(`https://github.com/${ghSlug}/releases/`)) {
+      throw new Error(`Invalid published release for ${ghSlug}`);
+    }
+    published.push(release);
+  }
+  return published;
 }
 
 function main() {
   const manifest = JSON.parse(readFileSync(MANIFEST, 'utf8'));
-  const repos = (manifest.repos || []).map((r) => ({ name: r.name, gh: r.gh }));
+  const repos = manifest.repos;
+  if (!Array.isArray(repos) || !repos.length || !Array.isArray(manifest.excluded)) {
+    throw new Error('Expected a nonempty repo inventory and an explicit exclusion list');
+  }
+  const seenNames = new Set(manifest.excluded.map((repo) => repo.name.toLowerCase()));
+  const seenSlugs = new Set(manifest.excluded.map((repo) => repo.gh.toLowerCase()));
+  for (const { name, gh } of repos) {
+    if (typeof name !== 'string' || !name.trim() || !/^[\w.-]+\/[\w.-]+$/.test(gh) ||
+        seenNames.has(name.toLowerCase()) || seenSlugs.has(gh.toLowerCase())) {
+      throw new Error('Invalid, repeated or excluded changelog repository');
+    }
+    seenNames.add(name.toLowerCase());
+    seenSlugs.add(gh.toLowerCase());
+  }
 
   const rows = [];
   const preRelease = [];
@@ -141,7 +169,7 @@ function main() {
   if (!marker.test(original)) {
     throw new Error(`CHANGELOG.md is missing the ${BEGIN} / ${END} marker pair (each on its own line).`);
   }
-  const updated = original.replace(marker, `${BEGIN}\n\n${rendered}\n\n${END}`);
+  const updated = original.replace(marker, () => `${BEGIN}\n\n${rendered}\n\n${END}`);
 
   if (updated === original) {
     console.log('no-change');

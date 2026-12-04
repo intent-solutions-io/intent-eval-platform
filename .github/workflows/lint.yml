@@ -14,6 +14,7 @@ on:
   # and report on every PR (a skipped required check blocks the PR forever).
   pull_request:
     branches: [main]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
   push:
     branches: [main]
 
@@ -33,6 +34,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Verify Beads reference for maintainer pull requests
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.type == 'User'
+        run: |
+          if ! jq -e '.pull_request.body // "" | test("\\bbd_000-projects-[a-z0-9]+(\\.[a-z0-9]+)*\\b")' "$GITHUB_EVENT_PATH" >/dev/null; then
+            echo "::error::Include the Beads issue ID in the pull request body."
+            exit 1
+          fi
+
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -40,6 +49,11 @@ jobs:
 
       - name: Install yamllint
         run: pip install --no-cache-dir "yamllint==1.35.1"
+
+      - name: Check workflow references and aggregate changelog behavior
+        run: |
+          python3 -m unittest discover -s scripts -p test_workflow_refs.py
+          node --test scripts/test-aggregate-changelog.mjs
 
       - name: Run yamllint (--strict — warnings fail the gate)
         run: |
@@ -64,3 +78,13 @@ jobs:
         run: |
           bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
           ./actionlint -color
+
+      - name: Check shell scripts and generator portability
+        run: |
+          shellcheck scripts/*.sh
+          if git grep -nE '/(home|Users)/[[:alnum:]_.-]+/' -- scripts; then
+            exit 1
+          else
+            status=$?
+            test "$status" -eq 1
+          fi
