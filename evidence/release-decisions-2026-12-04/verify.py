@@ -40,7 +40,7 @@ def read_rows(path):
     return rows
 
 
-def verify(replay=None):
+def verify(replay=None, show_score=False):
     manifest = json.loads((ROOT / "freeze.json").read_text())
     check_digest(ROOT / "custodian.json", manifest["custodian_commitment"])
     for path, expected in manifest["sources"].items():
@@ -66,6 +66,8 @@ def verify(replay=None):
     expected = set(itertools.product(ARMS, manifest["cases"], rounds))
     reference = {(r["arm"], r["case"], r["round"]): r for r in rows}
     seen = set()
+    if show_score:
+        require(rounds == {1, 2}, "a timing scorecard requires both rounds")
     for r in received:
         key = r["arm"], r["case"], r["round"]
         require(key in expected and key not in seen, f"unexpected or repeated observation: {key}")
@@ -74,9 +76,15 @@ def verify(replay=None):
             require(r[field] == reference[key][field], f"replay differs: {key} {field}")
     require(seen == expected, "missing replay observations")
     print(f"Matched {len(seen)} replay observations including exit status.")
+    if show_score:
+        print(json.dumps(summarize(received, truth, manifest), indent=2))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("replay", type=Path, nargs="?")
-    verify(parser.parse_args().replay)
+    parser.add_argument("--score", action="store_true", help="also score a validated two-round replay")
+    args = parser.parse_args()
+    if args.score and args.replay is None:
+        parser.error("--score requires a replay file")
+    verify(args.replay, args.score)
