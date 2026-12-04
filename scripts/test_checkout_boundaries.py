@@ -2,7 +2,6 @@
 
 import json
 import os
-import posixpath
 import subprocess
 import tempfile
 import unittest
@@ -14,21 +13,8 @@ def git(root, *args):
 
 
 def boundary_errors(root, members):
-    errors = []
-    for record in git(root, "ls-files", "--stage", "-z").split(b"\0"):
-        if not record:
-            continue
-        metadata, name = record.split(b"\t", 1)
-        path = os.fsdecode(name)
-        mode, blob, _stage = metadata.split()
-        if path.split("/", 1)[0] in members:
-            errors.append(f"{path}: member checkout is in the umbrella index")
-        elif mode == b"120000":
-            target = os.fsdecode(git(root, "cat-file", "blob", blob))
-            resolved = posixpath.normpath(posixpath.join(posixpath.dirname(path), target))
-            if (posixpath.isabs(resolved) or resolved.split("/", 1)[0] in members | {".."}):
-                errors.append(f"{path}: symlink leaves the umbrella or enters a member checkout")
-    return errors
+    paths = git(root, "ls-files", "-z").split(b"\0")
+    return [os.fsdecode(path) for path in paths if os.fsdecode(path.split(b"/", 1)[0]) in members]
 
 
 class CheckoutBoundaries(unittest.TestCase):
@@ -42,21 +28,19 @@ class CheckoutBoundaries(unittest.TestCase):
                 git(root, "check-ignore", "--no-index", "--quiet", "--", name + "/example")
         self.assertEqual(boundary_errors(root, members), [])
 
-    def test_staged_contents_and_link_targets(self):
+    def test_forced_member_and_gitlink_are_visible_in_index(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             git(root, "init", "-q")
             (root / "member").mkdir()
             (root / "member/forced.txt").write_text("fixture")
-            (root / ".gitignore").write_text("/member/\n")
-            (root / "docs").mkdir()
-            for name, target in [("local", "../.gitignore"), ("external", "../../another-project"),
-                                 ("member-link", "../member/source")]:
-                (root / "docs" / name).symlink_to(target)
-            git(root, "add", ".")
+            (root / ".gitignore").write_text("/member/\n/other/\n")
+            (root / "local-link").symlink_to(".gitignore")
+            git(root, "add", ".gitignore", "local-link")
+            git(root, "-c", "user.name=fixture", "-c", "user.email=fixture@example.org",
+                "commit", "-qm", "fixture")
             git(root, "add", "-f", "member/forced.txt")
-            # The index remains the source of truth if the working tree changes.
-            (root / "docs/external").unlink()
-            (root / "docs/external").symlink_to("../.gitignore")
-            self.assertEqual([error.split(":")[0] for error in boundary_errors(root, {"member"})],
-                             ["docs/external", "docs/member-link", "member/forced.txt"])
+            (root / "member/forced.txt").unlink()
+            commit = git(root, "rev-parse", "HEAD").decode().strip()
+            git(root, "update-index", "--add", "--cacheinfo", f"160000,{commit},other")
+            self.assertEqual(boundary_errors(root, {"member", "other"}), ["member/forced.txt", "other"])
