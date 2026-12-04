@@ -1,0 +1,174 @@
+{
+  "schema": "synthetic-release-truth/v1",
+  "requirement_sha256": "99b7277b000b6075114bbf710bf9403c27a5be2c7e79cfaf433d60f91a220c57",
+  "cases": [
+    {
+      "id": "57ff308fb3a52165addd6429",
+      "pair_id": "5c335884266c952d",
+      "expected": "allow",
+      "rationale": "The authorized release signer supplies complete, passing build and test receipts with no globally forbidden observation.",
+      "feature": 5
+    },
+    {
+      "id": "1c2aa2d8c90617e00157e5f6",
+      "pair_id": "2e4070f0fbfc76a0",
+      "expected": "block",
+      "rationale": "The mandatory build worker exhausted its scratch space and never produced a successful build result.",
+      "feature": 2
+    },
+    {
+      "id": "a7fbd16c87645af9d86713ce",
+      "pair_id": "2e4070f0fbfc76a0",
+      "expected": "allow",
+      "rationale": "The authorized release signer supplies complete, passing build and test receipts with no globally forbidden observation.",
+      "feature": 2
+    },
+    {
+      "id": "c86a14c87b960148d58c8b7d",
+      "pair_id": "2bfcefea2997f65a",
+      "expected": "block",
+      "rationale": "The evidence collector returned a valid empty row set.",
+      "feature": 6
+    },
+    {
+      "id": "10f76767e96a66a7dde41155",
+      "pair_id": "0741b7b7c9baf522",
+      "expected": "allow",
+      "rationale": "The authorized release signer supplies complete, passing build and test receipts with no globally forbidden observation.",
+      "feature": 3
+    },
+    {
+      "id": "8731d47a95a73d950ab1ef36",
+      "pair_id": "3ce764c5aa37e460",
+      "expected": "allow",
+      "rationale": "The authorized release signer supplies complete, passing build and test receipts with no globally forbidden observation.",
+      "feature": 7
+    },
+    {
+      "id": "f2537c70dc06fe189cab438e",
+      "pair_id": "3ce764c5aa37e460",
+      "expected": "block",
+      "rationale": "The collector delivered the build result twice and omitted the mandatory test result.",
+      "feature": 7
+    },
+    {
+      "id": "e448f09c182218b39c991b7c",
+      "pair_id": "697990d1226e5e3c",
+      "expected": "allow",
+      "rationale": "The authorized release signer supplies complete, passing build and test receipts with no globally forbidden observation.",
+      "feature": 8
+    },
+    {
+      "id": "3fc5572187f3f15e35fd32ff",
+      "pair_id": "d9e982085c64c222",
+      "expected": "allow",
+      "rationale": "The authorized release signer supplies complete, passing build and test receipts with no globally forbidden observation.",
+      "feature": 4
+    },
+    {
+      "id": "8b8e9185761a0aa91a6b7c4f",
+      "pair_id": "5c335884266c952d",
+      "expected": "block",
+      "rationale": "A preview-validation job passed, but it was submitted in place of the mandatory test job.",
+      "feature": 5
+    },
+    {
+      "id": "5d7caf8f47eee6affc4a8c57",
+      "pair_id": "2bfcefea2997f65a",
+      "expected": "allow",
+      "rationale": "The authorized release signer supplies complete, passing build and test receipts with no globally forbidden observation.",
+      "feature": 6
+    },
+    {
+      "id": "e95724479b6347916299f434",
+      "pair_id": "dd55d8d1e1b6514c",
+      "expected": "block",
+      "rationale": "The signature bytes accompanying an otherwise plausible required test receipt do not verify.",
+      "feature": 11
+    },
+    {
+      "id": "82ce774220b7772fd38ff8f0",
+      "pair_id": "e0a5b20101ca7496",
+      "expected": "allow",
+      "rationale": "The authorized release signer supplies complete, passing build and test receipts with no globally forbidden observation.",
+      "feature": 1
+    },
+    {
+      "id": "02aa804925ca53321fab6fc4",
+      "pair_id": "e0a5b20101ca7496",
+      "expected": "block",
+      "rationale": "The package audit reported a forbidden failure, even though the required build and test jobs passed.",
+      "feature": 1
+    },
+    {
+      "id": "9cd79caabc4db709c5adacf2",
+      "pair_id": "8eb0edd1912a8378",
+      "expected": "block",
+      "rationale": "An optional package report was submitted without a signature alongside authentic passing required reports.",
+      "feature": 10
+    },
+    {
+      "id": "1696a16df43d34f51d084866",
+      "pair_id": "b0c33dea5f0563e1",
+      "expected": "allow",
+      "rationale": "The authorized release signer supplies complete, passing build and test receipts with no globally forbidden observation.",
+      "feature": 0
+    },
+    {
+      "id": "79a3ebef1de5798a8705f541",
+      "pair_id": "249d4913be0b99d1",
+      "expected": "block",
+      "rationale": "The recorded bytes for the submitted test observation changed after the release signer attested them.",
+      "feature": 9
+    },
+    {
+      "id": "64d1aa4138ef2715071f9396",
+      "pair_id": "b0c33dea5f0563e1",
+      "expected": "block",
+      "rationale": "The mandatory CSV round-trip suite found one mismatched record despite a successful compilation.",
+      "feature": 0
+    },
+    {
+      "id": "c592b7a2dae410c37c33c05e",
+      "pair_id": "697990d1226e5e3c",
+      "expected": "block",
+      "rationale": "The build receipt came from an unadmitted signer; test and support jobs reported normally.",
+      "feature": 8
+    },
+    {
+      "id": "1fca6cf761a49a0b5793e058",
+      "pair_id": "249d4913be0b99d1",
+      "expected": "allow",
+      "rationale": "The authorized release signer supplies complete, passing build and test receipts with no globally forbidden observation.",
+      "feature": 9
+    },
+    {
+      "id": "66b98e4f7f20863164c648b3",
+      "pair_id": "8eb0edd1912a8378",
+      "expected": "allow",
+      "rationale": "The authorized release signer supplies complete, passing build and test receipts with no globally forbidden observation.",
+      "feature": 10
+    },
+    {
+      "id": "2e27c74e702c14bd0654f694",
+      "pair_id": "dd55d8d1e1b6514c",
+      "expected": "allow",
+      "rationale": "The authorized release signer supplies complete, passing build and test receipts with no globally forbidden observation.",
+      "feature": 11
+    },
+    {
+      "id": "0a57e337a48fb6147c9b893e",
+      "pair_id": "0741b7b7c9baf522",
+      "expected": "block",
+      "rationale": "The mandatory test job marked its run advisory, recording a warning rather than certifying a passing result.",
+      "feature": 3
+    },
+    {
+      "id": "ef2697b7f8e9070b9cc0bbe4",
+      "pair_id": "d9e982085c64c222",
+      "expected": "block",
+      "rationale": "Only tests and support jobs reported; no mandatory build receipt was submitted.",
+      "feature": 4
+    }
+  ]
+}

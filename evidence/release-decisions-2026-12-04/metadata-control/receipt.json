@@ -1,0 +1,48 @@
+{
+  "scope": "Unscored development control, generated separately after both same-host QA replay rounds. Two required signed passing gate-result rows. First row gains metadata.provider=stub in the variation; both variants re-signed with same newly generated admitted key.",
+  "revision": "73298db24dc8fe3ce9152045143c28795c88a90b",
+  "results": [
+    {
+      "case": "baseline",
+      "arm": "intent",
+      "verdict": "allow",
+      "exit": 0,
+      "packet_sha256": "d8108b0ca62ea7edde0773cacdd876605fd7d870b9a913fd9b5134b8b7e21963"
+    },
+    {
+      "case": "baseline",
+      "arm": "promptfoo",
+      "verdict": "allow",
+      "exit": 0,
+      "packet_sha256": "d8108b0ca62ea7edde0773cacdd876605fd7d870b9a913fd9b5134b8b7e21963"
+    },
+    {
+      "case": "baseline",
+      "arm": "deepeval",
+      "verdict": "allow",
+      "exit": 0,
+      "packet_sha256": "d8108b0ca62ea7edde0773cacdd876605fd7d870b9a913fd9b5134b8b7e21963"
+    },
+    {
+      "case": "optional-stub",
+      "arm": "intent",
+      "verdict": "block",
+      "exit": 0,
+      "packet_sha256": "633e49be565fe3e3513817d2c16db084d059425f1fe4d4f533e76e314f0e397f"
+    },
+    {
+      "case": "optional-stub",
+      "arm": "promptfoo",
+      "verdict": "block",
+      "exit": 0,
+      "packet_sha256": "633e49be565fe3e3513817d2c16db084d059425f1fe4d4f533e76e314f0e397f"
+    },
+    {
+      "case": "optional-stub",
+      "arm": "deepeval",
+      "verdict": "block",
+      "exit": 0,
+      "packet_sha256": "633e49be565fe3e3513817d2c16db084d059425f1fe4d4f533e76e314f0e397f"
+    }
+  ]
+}

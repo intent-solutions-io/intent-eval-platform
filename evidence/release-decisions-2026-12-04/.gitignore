@@ -1,0 +1,4 @@
+__pycache__/
+gate/.cache/
+alternatives/node_modules/
+alternatives/.venv/
