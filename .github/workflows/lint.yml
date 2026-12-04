@@ -53,6 +53,7 @@ jobs:
       - name: Check workflow references and aggregate changelog behavior
         run: |
           python3 -m unittest discover -s scripts -p test_workflow_refs.py
+          python3 -m unittest discover -s scripts -p test_checkout_boundaries.py
           node --test scripts/test-aggregate-changelog.mjs
 
       - name: Run yamllint (--strict — warnings fail the gate)
