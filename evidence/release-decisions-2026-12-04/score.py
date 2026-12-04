@@ -48,7 +48,8 @@ def summarize(records, truth, manifest):
             "median_seconds": statistics.median(times),
             "p95_seconds": sorted(times)[math.ceil(.95 * len(times)) - 1],
             "mean_seconds": statistics.mean(times),
-            "cpu_seconds": sum(r["cpu_user_seconds"] + r["cpu_system_seconds"] for r in outcomes),
+            "cpu_seconds": (sum(r["cpu_user_seconds"] + r["cpu_system_seconds"] for r in outcomes)
+                            if all(r["cpu_user_seconds"] is not None for r in outcomes) else None),
             "estimated_compute_usd_per_decision_at_1_usd_per_host_hour": statistics.mean(times) / 3600,
             "external_model_api_usd_per_decision": 0,
         }

@@ -6,7 +6,6 @@ import json
 import os
 import random
 import re
-import resource
 import subprocess
 import time
 from pathlib import Path
@@ -36,28 +35,30 @@ def sandbox(arm, source, packet, config):
     cmd += [
         "--ro-bind", str(source), "/arm", "--ro-bind", str(source), str(source),
         "--ro-bind", str(packet), "/case", "--ro-bind", str(config), "/config",
-        "--chdir", "/tmp", "--", "/bin/sh", f"/arm/run-{arm}.sh", "/case",
+        "--chdir", "/tmp", "--", "/usr/bin/time", "-q", "-f", "\nH2H_CPU %U %S", "/bin/sh", f"/arm/run-{arm}.sh", "/case",
     ]
     return cmd
 
 
 def measure(cmd):
-    before = resource.getrusage(resource.RUSAGE_CHILDREN)
+    cpu_user = cpu_system = None
     start = time.perf_counter_ns()
     try:
         proc = subprocess.run(cmd, capture_output=True, timeout=120)
         status = proc.returncode
         message = proc.stderr.decode(errors="replace")
+        message, _, metrics = message.rstrip().rpartition("\n")
+        fields = metrics.split()
+        if len(fields) == 3 and fields[0] == "H2H_CPU":
+            cpu_user, cpu_system = map(float, fields[1:])
         verdict = {b"allow": "allow", b"block": "block"}.get(proc.stdout.removesuffix(b"\n"))
         if status != 0 or verdict is None:
             verdict = "error"
     except subprocess.TimeoutExpired:
         status, verdict, message = None, "error", "120 second timeout"
     elapsed = (time.perf_counter_ns() - start) / 1e9
-    after = resource.getrusage(resource.RUSAGE_CHILDREN)
     result = dict(verdict=verdict, exit=status, wall_seconds=elapsed,
-                  cpu_user_seconds=after.ru_utime - before.ru_utime,
-                  cpu_system_seconds=after.ru_stime - before.ru_stime)
+                  cpu_user_seconds=cpu_user, cpu_system_seconds=cpu_system)
     if verdict == "error":
         result["diagnostic"] = message[-600:]
     return result
