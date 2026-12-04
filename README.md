@@ -104,6 +104,8 @@ sigstore signs them. Add a new emitter and it plugs into the whole platform for 
 
 ## See it live
 
+The [release-decision comparison](evidence/release-decisions-2026-12-04/README.md) compares the released Intent gate, Promptfoo and DeepEval on the same signed evidence. It includes the frozen policy, raw decisions, scorecard and offline replay procedure.
+
 The Phase A.0 benchmark has a signed historical record. The subsequent input
 audit found that this run does not establish comparative effectiveness.
 

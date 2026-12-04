@@ -1,0 +1,10 @@
+{
+  "required_gates": [
+    "bench:ci:build",
+    "bench:ci:test"
+  ],
+  "forbid_decisions": [
+    "fail",
+    "error"
+  ]
+}

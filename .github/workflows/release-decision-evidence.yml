@@ -1,0 +1,28 @@
+name: Verify release decision evidence
+
+on:
+  pull_request:
+    paths:
+      - "evidence/release-decisions-2026-12-04/**"
+      - ".github/workflows/release-decision-evidence.yml"
+  push:
+    branches: [main]
+    paths:
+      - "evidence/release-decisions-2026-12-04/**"
+      - ".github/workflows/release-decision-evidence.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  verify-release-decisions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate scorecard and frozen inputs
+        working-directory: evidence/release-decisions-2026-12-04
+        run: |
+          python3 -B -m unittest test_scoring test_verify
+          python3 -B verify.py

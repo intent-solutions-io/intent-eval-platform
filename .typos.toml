@@ -16,6 +16,10 @@ extend-exclude = [
   "pnpm-lock.yaml",
 ]
 
+# Opaque 96-bit case IDs and SHA digests are machine-generated.
+[default]
+extend-ignore-re = ['(?i)\b[0-9a-f]{24,}\b']
+
 [default.extend-words]
 # IEP repo + bead-prefix family. These are deliberate identifiers, not typos.
 iep = "iep"
