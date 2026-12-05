@@ -1,0 +1,6 @@
+{
+  "required_gates": ["bench:ci:build", "bench:ci:test"],
+  "forbid_decisions": ["fail", "error"],
+  "forbid_providers": [],
+  "require_ground_truth": false
+}
