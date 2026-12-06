@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Aggregate the platform-wide changelog from each sub-repo's GitHub Releases.
+// Aggregate the platform-wide changelog from GitHub Releases and public npm packages.
 //
 // Zero-dependency Node (ESM, Node 20+). The repo list is read from ecosystem.json
 // (the single source of truth — it already lists the six platform repos and keeps
@@ -95,7 +95,37 @@ function fetchReleases(ghSlug) {
   return published;
 }
 
-function main() {
+function isPackageVersion(version) {
+  const match = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.exec(version);
+  return !!match && !match[1]?.split('.').some((id) => /^0\d+$/.test(id));
+}
+
+/** npm timestamps describe publication, including versions with no GitHub Release. */
+async function fetchPackageRows(name) {
+  if (typeof name !== 'string' || !/^@intentsolutions\/[a-z0-9][a-z0-9._-]*$/.test(name)) {
+    throw new Error('Invalid platform npm package name');
+  }
+  const response = await fetch(`https://registry.npmjs.org/${encodeURIComponent(name)}`, {
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!response.ok) throw new Error(`npm registry returned ${response.status} for ${name}`);
+  const pack = await response.json();
+  if (pack?.name !== name || !pack.versions || typeof pack.versions !== 'object' ||
+      Array.isArray(pack.versions) || !Object.keys(pack.versions).length) {
+    throw new Error(`Invalid npm release inventory for ${name}`);
+  }
+  return Object.entries(pack.versions).map(([version, data]) => {
+    const time = pack.time?.[version];
+    if (!isPackageVersion(version) ||
+        data?.version !== version || data?.name !== name || !isPublishedTimestamp(time)) {
+      throw new Error(`Invalid npm publication for ${name}@${version}`);
+    }
+    return { repo: name, tag: version, date: time.slice(0, 10),
+      url: `https://www.npmjs.com/package/${name}/v/${version}`, summary: '' };
+  });
+}
+
+async function main() {
   const manifest = JSON.parse(readFileSync(MANIFEST, 'utf8'));
   const repos = manifest.repos;
   if (!Array.isArray(repos) || !repos.length || !Array.isArray(manifest.excluded)) {
@@ -113,13 +143,22 @@ function main() {
   }
 
   const rows = [];
-  const preRelease = [];
+  const withoutReleases = [];
+  const seenPackages = new Set();
   for (const repo of repos) {
     const releases = fetchReleases(repo.gh);
-    if (releases.length === 0) {
-      preRelease.push(repo.name);
-      continue;
+    const packages = Object.hasOwn(repo, 'npm_packages') ? repo.npm_packages : [];
+    if (!Array.isArray(packages) || (Object.hasOwn(repo, 'npm_packages') && !packages.length)) {
+      throw new Error(`Invalid npm inventory for ${repo.name}`);
     }
+    const primaryRequired = repo.version_source === 'npm' || Object.hasOwn(repo, 'package');
+    const names = primaryRequired ? [repo.package, ...packages] : packages;
+    for (const name of names) {
+      if (seenPackages.has(name)) throw new Error(`Duplicate npm package ${name}`);
+      seenPackages.add(name);
+      rows.push(...await fetchPackageRows(name));
+    }
+    if (!releases.length && !names.length) withoutReleases.push(repo.name);
     for (const rel of releases) {
       rows.push({
         repo: repo.name,
@@ -154,9 +193,9 @@ function main() {
   }
 
   let rendered = sections.join('\n\n');
-  if (preRelease.length > 0) {
-    const list = preRelease.sort().join(', ');
-    const note = `**Pre-release (no tagged releases yet):** ${list} — tracked here; entries appear on first GitHub Release.`;
+  if (withoutReleases.length > 0) {
+    const list = withoutReleases.sort().join(', ');
+    const note = `**No published releases in the tracked sources:** ${list}.`;
     rendered = rendered ? `${rendered}\n\n---\n\n${note}` : note;
   }
   if (!rendered) rendered = '_No releases found across the platform repos yet._';
@@ -179,4 +218,4 @@ function main() {
   console.log('changed');
 }
 
-main();
+await main();
