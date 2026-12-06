@@ -62,6 +62,19 @@ else console.log(process.env.RESPONSE);
     assert.throws(() => run('[[]]', invalid));
     assert.equal(readFileSync(change, 'utf8'), complete);
   }
+  for (const config of [{ npm_packages: null }, { npm_packages: [] }, { package: false },
+    { package: '' }, { package: null }, { version_source: 'npm' }]) {
+    writeFileSync(manifest, JSON.stringify({ ...inventory, repos: [{ ...repo, ...config }] }));
+    assert.throws(() => run('[[]]'));
+    assert.equal(readFileSync(change, 'utf8'), complete);
+  }
+  writeFileSync(manifest, JSON.stringify({ ...inventory, repos: [{ ...repo, npm_packages: [name] }] }));
+  for (const version of ['01.2.3', '1.2.3-foo..bar', '1.2.3-01']) {
+    const invalid = { name, versions: { [version]: { name, version } },
+      time: { [version]: '2026-12-06T06:21:54.554Z' } };
+    assert.throws(() => run('[[]]', JSON.stringify(invalid)));
+    assert.equal(readFileSync(change, 'utf8'), complete);
+  }
   const pack = JSON.stringify({ name, versions: { '2.3.0': { name, version: '2.3.0' } },
     time: { modified: '2026-12-07T00:00:00Z', '2.3.0': '2026-12-06T06:21:54.554Z' } });
   assert.equal(run('[[]]', pack), 'changed');

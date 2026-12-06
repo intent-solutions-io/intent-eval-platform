@@ -95,6 +95,11 @@ function fetchReleases(ghSlug) {
   return published;
 }
 
+function isPackageVersion(version) {
+  const match = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.exec(version);
+  return !!match && !match[1]?.split('.').some((id) => /^0\d+$/.test(id));
+}
+
 /** npm timestamps describe publication, including versions with no GitHub Release. */
 async function fetchPackageRows(name) {
   if (typeof name !== 'string' || !/^@intentsolutions\/[a-z0-9][a-z0-9._-]*$/.test(name)) {
@@ -111,7 +116,7 @@ async function fetchPackageRows(name) {
   }
   return Object.entries(pack.versions).map(([version, data]) => {
     const time = pack.time?.[version];
-    if (!/^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(version) ||
+    if (!isPackageVersion(version) ||
         data?.version !== version || data?.name !== name || !isPublishedTimestamp(time)) {
       throw new Error(`Invalid npm publication for ${name}@${version}`);
     }
@@ -142,9 +147,12 @@ async function main() {
   const seenPackages = new Set();
   for (const repo of repos) {
     const releases = fetchReleases(repo.gh);
-    const packages = repo.npm_packages ?? [];
-    if (!Array.isArray(packages)) throw new Error(`Invalid npm inventory for ${repo.name}`);
-    const names = repo.package ? [repo.package, ...packages] : packages;
+    const packages = Object.hasOwn(repo, 'npm_packages') ? repo.npm_packages : [];
+    if (!Array.isArray(packages) || (Object.hasOwn(repo, 'npm_packages') && !packages.length)) {
+      throw new Error(`Invalid npm inventory for ${repo.name}`);
+    }
+    const primaryRequired = repo.version_source === 'npm' || Object.hasOwn(repo, 'package');
+    const names = primaryRequired ? [repo.package, ...packages] : packages;
     for (const name of names) {
       if (seenPackages.has(name)) throw new Error(`Duplicate npm package ${name}`);
       seenPackages.add(name);
