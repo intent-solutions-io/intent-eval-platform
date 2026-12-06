@@ -157,11 +157,11 @@ outside this repository's Git history.
 ## Changelog — what shipped where
 
 [`CHANGELOG.md`](./CHANGELOG.md) is the platform-wide "what shipped where" front door: a
-single date-ordered index of every release across the six repos. Each repo also keeps its
+date-ordered index of GitHub Releases and tracked public npm publications across the six repos. Each repo also keeps its
 own **detailed** [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — the umbrella file
 links straight to them for the categorized per-release notes.
 
-It's **auto-generated** from each repo's GitHub Releases by
+It's **auto-generated** from GitHub Releases and npm publication records by
 [`scripts/aggregate-changelog.mjs`](./scripts/aggregate-changelog.mjs) via the
 [`aggregate-changelog`](./.github/workflows/aggregate-changelog.yml) workflow — daily, on
 `workflow_dispatch`, and on a `release-published` repository dispatch — so it never rots the way

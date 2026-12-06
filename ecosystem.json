@@ -40,6 +40,13 @@
       "checkout_dir": "j-rig-binary-eval",
       "gh": "jeremylongshore/j-rig-skill-binary-eval",
       "kind": "node-monorepo",
+      "npm_packages": [
+        "@intentsolutions/jrig-cli",
+        "@intentsolutions/pr-comment",
+        "@intentsolutions/refiner",
+        "@intentsolutions/refiner-core",
+        "@intentsolutions/rollout-gate"
+      ],
       "version_source": "git-tag",
       "pinned_version": "v2.1.0",
       "automation": "report-only"

@@ -1,6 +1,6 @@
 name: Aggregate changelog
 
-# Regenerates the platform-wide CHANGELOG.md from each sub-repo's GitHub Releases.
+# Regenerates the platform-wide CHANGELOG.md from GitHub Releases and public npm publications.
 # Unlike the report-only ecosystem-drift workflow, this one COMMITS the regenerated
 # changelog, so it needs contents: write. The generator (scripts/aggregate-changelog.mjs)
 # rewrites only the AUTO:BEGIN / AUTO:END region and writes back only on a real diff.
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "20"
-      - name: Regenerate from sub-repo GitHub Releases
+      - name: Regenerate from GitHub Releases and npm publications
         env:
           # The default GITHUB_TOKEN reads PUBLIC release data cross-org, which is all
           # six platform repos. If a private repo is ever added to ecosystem.json, swap

@@ -26,8 +26,14 @@ if (path === 'repos/test/one/releases') {
 } else if (process.env.RESPONSE === 'failure') process.exit(1);
 else console.log(process.env.RESPONSE);
 `, { mode: 0o755 });
-  const run = (response) => execFileSync(process.execPath, [script], {
-    env: { ...process.env, PATH: root + delimiter + process.env.PATH, RESPONSE: response },
+  const registry = join(root, 'registry.mjs');
+  writeFileSync(registry, `globalThis.fetch = async (url) => {
+    if (url !== 'https://registry.npmjs.org/%40intentsolutions%2Fsample') throw Error('unexpected URL');
+    return { ok: !!process.env.PACK, status: process.env.PACK ? 200 : 404,
+      json: async () => JSON.parse(process.env.PACK) };
+  };`);
+  const run = (response, pack = '') => execFileSync(process.execPath, ['--import', registry, script], {
+    env: { ...process.env, PATH: root + delimiter + process.env.PATH, RESPONSE: response, PACK: pack },
     stdio: 'pipe', encoding: 'utf8',
   }).trim();
   const malformedDates = ['2026-99-99T', '2026-02-30T00:00:00Z', '2026-12-02T24:00:00Z'].map(
@@ -41,7 +47,7 @@ else console.log(process.env.RESPONSE);
   assert.equal(run('[[]]'), 'changed');
   const complete = readFileSync(change, 'utf8');
   assert.match(complete, /Fix \$& rendering/);
-  assert.match(complete, /Pre-release.*two/);
+  assert.match(complete, /No published releases.*two/);
   assert.equal(run('[[]]'), 'no-change');
   for (const invalid of [{}, { repos: [], excluded: [] }, { ...inventory, excluded: [repo] },
     { ...inventory, repos: [repo, repo] }]) {
@@ -49,4 +55,17 @@ else console.log(process.env.RESPONSE);
     assert.throws(() => run('[[]]'));
     assert.equal(readFileSync(change, 'utf8'), complete);
   }
+  const name = '@intentsolutions/sample';
+  writeFileSync(manifest, JSON.stringify({ ...inventory, repos: [{ ...repo, npm_packages: [name] }] }));
+  for (const invalid of ['', 'null', '{}', JSON.stringify({ name, versions: {} }),
+    JSON.stringify({ name, versions: { '2.3.0': { name, version: '2.3.0' } }, time: {} })]) {
+    assert.throws(() => run('[[]]', invalid));
+    assert.equal(readFileSync(change, 'utf8'), complete);
+  }
+  const pack = JSON.stringify({ name, versions: { '2.3.0': { name, version: '2.3.0' } },
+    time: { modified: '2026-12-07T00:00:00Z', '2.3.0': '2026-12-06T06:21:54.554Z' } });
+  assert.equal(run('[[]]', pack), 'changed');
+  assert.match(readFileSync(change, 'utf8'), /### 2026-12-06\n\n- \*\*@intentsolutions\/sample \[2\.3\.0\]/);
+  assert.equal(run('[[]]', pack), 'no-change');
+
 });
