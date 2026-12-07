@@ -37,6 +37,10 @@ Per-repo changelogs:
 
 <!-- AUTO:BEGIN -->
 
+### 2026-12-07
+
+- **intent-rollout-gate [v1.1.0](https://github.com/jeremylongshore/intent-rollout-gate/releases/tag/v1.1.0)** — Add a signed-only v1 reusable release gate and preserve existing callers
+
 ### 2026-12-06
 
 - **@intentsolutions/rollout-gate [2.3.0](https://www.npmjs.com/package/@intentsolutions/rollout-gate/v/2.3.0)**
