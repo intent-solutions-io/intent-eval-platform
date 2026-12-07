@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.1.0",
   "description": "Intent Eval Platform ecosystem manifest. Single source of truth for the report-only drift orchestrator (scripts/ecosystem-drift.py): which repos compose the platform, each repo's kind, and the pinned version the orchestrator compares against live upstream. SAFE SLICE — report-only: the orchestrator NEVER opens PRs in this version. Live auto-PR and inclusion of claude-code-plugins are deferred pending coordination (see the 'excluded' block and README).",
-  "generated": "2026-12-02",
+  "generated": "2026-12-07",
   "automation": {
     "mode": "report-only",
     "auto_pr": false,
@@ -32,7 +32,7 @@
       "kind": "polyglot-cli",
       "version_source": "npm",
       "package": "@intentsolutions/audit-harness",
-      "pinned_version": "2.0.0",
+      "pinned_version": "3.0.0",
       "automation": "report-only"
     },
     {
@@ -56,7 +56,7 @@
       "gh": "jeremylongshore/intent-rollout-gate",
       "kind": "github-action",
       "version_source": "git-tag",
-      "pinned_version": "v1.0.0",
+      "pinned_version": "v1.1.0",
       "automation": "report-only"
     },
     {
