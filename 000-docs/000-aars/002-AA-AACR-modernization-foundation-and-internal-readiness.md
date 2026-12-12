@@ -72,6 +72,8 @@ Deferred so far: nothing. The engineering context-layer program is a related, se
 | Item | Result | Evidence |
 |---|---|---|
 | Baseline captured before any change | PASS | 001-RA-AUDT, captured read-only |
+| Contract and artifact compatibility matrix | PASS, 4 defect issues filed | 004-RA-AUDT; daily dashboard ingest verifies all eight signed producers |
+| Gates cannot pass on empty scope or lose findings (#248, #252) | Fixed on Audit Harness `main`; release pending | Audit Harness #286, #287 (new tests fail on the old code) |
 | All other items | NOT RUN | — |
 
 ## 5. Issues and root causes
@@ -80,6 +82,11 @@ Deferred so far: nothing. The engineering context-layer program is a related, se
   with the whole shared store (see baseline §4). Root cause: the shared store is reached through a
   redirect, so any tracked export in a member repository is an export of everything. `main` is
   fixed; the stale checkouts are not yet.
+- The escape scan dropped findings on diffs over 64 KB. `grep -q` exits at its first match, the
+  piped `echo` then dies of SIGPIPE, and under `pipefail` the `if` read the failure as "no match".
+  Every consumer still runs an affected version until the next Audit Harness release and sync.
+- An Audit Harness test fixture claims the kernel's `gate-result/v1` id while holding the retired
+  draft envelope, behind an allowlist whose stated reason no longer holds (004 §5).
 - Two public repositories (umbrella, dashboard) have no GitHub-enforced required checks; the merge
   guard is the only enforcement. To be assessed in the gate-verification step.
 
