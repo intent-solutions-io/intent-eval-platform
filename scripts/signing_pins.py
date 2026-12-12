@@ -47,12 +47,15 @@ def check_node(node, where):
     uses = node.get("uses")
     if not isinstance(uses, str) or uses.startswith(("./", "docker://")):
         return []
-    action, _, ref = uses.partition("@")
+    raw_action, _, ref = uses.partition("@")
+    # GitHub resolves owner and repository names case-insensitively, so
+    # compare a lower-cased copy; the ref is kept exactly as written.
+    action = raw_action.lower()
     if not is_signing(action):
         return []
     findings = []
     if not SHA.match(ref):
-        findings.append(f"{where}: {action} is pinned to '{ref}', not a commit SHA")
+        findings.append(f"{where}: {raw_action} is pinned to '{ref}', not a commit SHA")
     if action == "sigstore/cosign-installer":
         release = (node.get("with") or {}).get("cosign-release")
         if not isinstance(release, str) or not EXACT_VERSION.match(release):
@@ -115,6 +118,9 @@ def main(argv=None):
 
     findings = []
     scanned = 0
+    if args.path and not Path(args.path).is_dir():
+        print(f"signing-pins: {args.path} is not a directory", file=sys.stderr)
+        return 2
     try:
         workflows = local_workflows(args.path) if args.path else member_workflows(args.manifest)
         for label, text in workflows:
@@ -124,6 +130,9 @@ def main(argv=None):
         print(f"signing-pins: could not scan workflows: {error}", file=sys.stderr)
         return 2
 
+    if args.members and scanned == 0:
+        print("signing-pins: no member workflows were read", file=sys.stderr)
+        return 2
     for finding in findings:
         print(f"::error::{finding}")
     print(f"signing-pins: {scanned} workflows scanned, {len(findings)} finding(s)")

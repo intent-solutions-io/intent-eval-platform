@@ -63,6 +63,13 @@ class Policy(unittest.TestCase):
             with self.subTest(action=action):
                 self.assertEqual(len(self.check(f"      - uses: {action}")), 1)
 
+    def test_mixed_case_action_names_are_still_checked(self):
+        findings = self.check("      - uses: Sigstore/Cosign-Installer@v3")
+        self.assertEqual(len(findings), 2)
+        findings = self.check(f"      - uses: sigstore/COSIGN-INSTALLER@{SHA}")
+        self.assertEqual(len(findings), 1)
+        self.assertIn("no exact cosign-release", findings[0])
+
     def test_reusable_workflow_job_is_checked(self):
         text = (
             "on: push\njobs:\n  provenance:\n"
@@ -107,6 +114,16 @@ class Scan(unittest.TestCase):
             (folder / "bad.yml").write_text("jobs: [unclosed\n")
             with contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(signing_pins.main(["--path", root]), 2)
+
+    def test_missing_checkout_is_an_error_not_a_pass(self):
+        with tempfile.TemporaryDirectory() as root:
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(signing_pins.main(["--path", str(Path(root) / "nope")]), 2)
+
+    def test_existing_checkout_without_workflows_passes(self):
+        with tempfile.TemporaryDirectory() as root:
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(signing_pins.main(["--path", root]), 0)
 
     def test_umbrella_workflows_are_clean(self):
         root = Path(__file__).resolve().parents[1]
