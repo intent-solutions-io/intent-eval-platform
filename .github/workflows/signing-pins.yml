@@ -1,0 +1,54 @@
+name: Signing pins (members)
+
+# Fails when any member repo's main branch signs or verifies with a movable
+# action tag, or installs cosign without an exact version. The umbrella's own
+# workflows are checked on every PR by the required yamllint job in lint.yml;
+# this job covers the member repos, which the umbrella cannot gate at PR time.
+# Read-only: it fetches public workflow files and opens nothing.
+
+on:
+  schedule:
+    - cron: "30 5 * * *" # daily 05:30 UTC
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - "ecosystem.json"
+      - "scripts/signing_pins.py"
+      - "scripts/test_signing_pins.py"
+      - ".github/workflows/signing-pins.yml"
+  push:
+    branches: [main]
+    paths:
+      - "ecosystem.json"
+      - "scripts/signing_pins.py"
+      - "scripts/test_signing_pins.py"
+      - ".github/workflows/signing-pins.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: signing-pins-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  members:
+    name: Member signing pins
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install PyYAML
+        run: pip install --no-cache-dir "pyyaml==6.0.2"
+
+      - name: Scan every member repo's main
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/signing_pins.py --members
