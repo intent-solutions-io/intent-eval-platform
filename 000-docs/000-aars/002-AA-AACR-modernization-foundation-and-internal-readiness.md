@@ -42,8 +42,10 @@ Planned, in order:
 4. The smallest end-to-end evaluation-to-release run, with a passing and a refused control.
 5. Landscape research on evaluation, RL-environment and testing leaders, mapped against the
    platform as a ranked gap list (owner direction 2026-12-11: the plan is built around what the
-   leaders do).
-6. The modernization plan, ordered by dependency and tied to Beads.
+   leaders do). **Done 2026-12-11** (landscape pass, 15 ranked gaps).
+6. The modernization plan, ordered by dependency and tied to Beads. **Direction decided and strategy
+   map created 2026-12-12:** [003-PP-PLAN](../003-PP-PLAN-platform-strategy-trust-layer-and-rigor.md),
+   program issue #61, pillar issues #62–#72. It is final once the readiness findings are folded in.
 7. Readiness decision with an independent review; this report finalized.
 
 Deferred so far: nothing. The engineering context-layer program is a related, separate effort.
@@ -57,6 +59,13 @@ Deferred so far: nothing. The engineering context-layer program is a related, se
 - Research runs alongside internal readiness, not after it, because the owner wants the plan
   shaped by the field. Chose this over "readiness first, research later" because a plan written
   without the external comparison would have to be redone.
+- Strategic direction (owner, 2026-12-12): become the harness-neutral trust layer (signed,
+  statistically sound, policy-gated evidence) and lead on rigor. Chose this over racing first-party
+  and open-source harnesses feature for feature because running evaluations is commoditizing while
+  signed, gated, statistically sound evidence is not offered by anyone we found.
+- RL scope limited to eval-as-reward interoperability; no model training.
+- All new evidence fields go through one reviewed additive contract release, because predicates
+  become permanent at their first production signature.
 
 ## 4. Verification evidence
 
