@@ -76,6 +76,29 @@ class DriftReportTest(unittest.TestCase):
             self.assertNotIn("no upstream tag", row)
         self.assertEqual(urls, ["https://registry.npmjs.org/@org/pkg/latest"] * 4)
 
+    def test_each_listed_npm_package_gets_its_own_row(self):
+        repo = dict(git_repo("mono", "v1.0.0"), npm_packages=["@org/a", "@org/b", "@org/c", "@org/d"],
+                    npm_pinned_versions={"@org/a": "1.0.0", "@org/b": "1.0.0", "@org/d": "3.0.0"})
+        report, urls = self.report(
+            [repo], [[{"name": "v1.0.0"}], {"version": "1.0.0"}, {"version": "1.1.0"},
+                     {"version": "2.0.0"}, OSError("offline")]
+        )
+        rows = [line for line in report.splitlines() if line.startswith("| ")][1:]
+        expected = [("| mono |", "current"), ("mono › @org/a | npm | 1.0.0 |", "current"),
+                    ("mono › @org/b | npm | 1.0.0 |", "pin differs"),
+                    ("mono › @org/c | npm | None |", "unpinned"),
+                    ("mono › @org/d | npm | 3.0.0 |", "unverifiable (OSError)")]
+        for row, (prefix, label) in zip(rows, expected, strict=True):
+            self.assertIn(prefix, row)
+            self.assertIn(label, row)
+        self.assertIn("differing pins: **1**", report)
+        self.assertEqual(urls[1:], [f"https://registry.npmjs.org/@org/{p}/latest" for p in "abcd"])
+
+    def test_excluded_repository_packages_are_not_looked_up(self):
+        repo = dict(git_repo("private"), npm_packages=["@org/secret"])
+        _, urls = self.report([repo], [], [git_repo("private")])
+        self.assertEqual(urls, [])
+
     def test_exclusion_wins_by_name_or_github_identity_before_lookup(self):
         excluded = [git_repo("private")]
         renamed = dict(git_repo("alias"), gh="ORG/PRIVATE")

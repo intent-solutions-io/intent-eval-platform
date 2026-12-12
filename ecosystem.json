@@ -47,6 +47,13 @@
         "@intentsolutions/refiner-core",
         "@intentsolutions/rollout-gate"
       ],
+      "npm_pinned_versions": {
+        "@intentsolutions/jrig-cli": "0.5.1",
+        "@intentsolutions/pr-comment": "2.1.0",
+        "@intentsolutions/refiner": "0.5.1",
+        "@intentsolutions/refiner-core": "0.5.1",
+        "@intentsolutions/rollout-gate": "2.3.0"
+      },
       "version_source": "git-tag",
       "pinned_version": "v2.1.0",
       "automation": "report-only"

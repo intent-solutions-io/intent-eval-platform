@@ -118,6 +118,23 @@ def main():
             differing += 1
         rows.append((repo.get("name", "unknown"), repo.get("version_source", "—"),
                      str(repo.get("pinned_version")), str(latest), st))
+        # A repository tag says nothing about packages published from per-package
+        # tags (J-Rig ships rollout-gate, refiner and others that way), so each
+        # listed npm package gets its own row. A listed package with no pin is
+        # reported as unpinned rather than silently skipped.
+        pins = repo.get("npm_pinned_versions") or {}
+        for package in repo.get("npm_packages") or []:
+            pinned = pins.get(package)
+            try:
+                latest = npm_latest(package)
+                st = status_for(pinned, latest)
+            except (OSError, HTTPException, ValueError) as error:
+                latest = "—"
+                st = f"unverifiable ({type(error).__name__})"
+            if st == "pin differs":
+                differing += 1
+            rows.append((f"{repo.get('name', 'unknown')} › {package}", "npm",
+                         str(pinned), str(latest), st))
 
     lines = []
     lines.append(f"# Ecosystem drift report (report-only) — manifest v{doc.get('manifest_version')}")
