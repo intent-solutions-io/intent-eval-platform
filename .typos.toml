@@ -50,3 +50,10 @@ ser = "ser"
 # Domain words that look like misspellings but are correct-as-written in IEP
 # prose ("an unparseable bead title", etc.).
 unparseable = "unparseable"
+
+# /doc-filing type codes (four-letter abbreviations from the standard's master
+# tables), used verbatim by scripts/doc_filing_scan.py.
+anly = "anly"
+issu = "issu"
+indx = "indx"
+lern = "lern"

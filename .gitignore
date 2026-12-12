@@ -25,3 +25,7 @@ secrets.*.yaml
 /README.local.md
 /.claude/settings.json
 /.claude/settings.local.json
+
+# Python bytecode from running scripts/ tests locally.
+__pycache__/
+*.pyc
