@@ -5,12 +5,14 @@ on:
     paths:
       - "evidence/release-decisions-2026-12-04/**"
       - "evidence/metadata-policy-compatibility/**"
+      - "evidence/release-decision-controls-2026-12-12/**"
       - ".github/workflows/release-decision-evidence.yml"
   push:
     branches: [main]
     paths:
       - "evidence/release-decisions-2026-12-04/**"
       - "evidence/metadata-policy-compatibility/**"
+      - "evidence/release-decision-controls-2026-12-12/**"
       - ".github/workflows/release-decision-evidence.yml"
   workflow_dispatch: {}
 
@@ -36,3 +38,7 @@ jobs:
         run: |
           sh evidence/release-decisions-2026-12-04/gate/setup.sh
           python3 -B evidence/metadata-policy-compatibility/check.py
+      - name: Re-run the negative controls on released Gate v1.1.0
+        run: |
+          sh evidence/release-decision-controls-2026-12-12/setup.sh
+          python3 -B evidence/release-decision-controls-2026-12-12/check.py
