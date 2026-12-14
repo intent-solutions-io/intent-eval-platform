@@ -162,7 +162,9 @@ in a fixed content header. It refuses a proposal that cites a path listed in
 [`lesson-exclusions.json`](./lesson-exclusions.json) or a path not tracked at
 that commit. It also refuses a partner name, a credential-shaped string, a
 local home path or an IPv4 address. It never calls the Brain or a model. Only
-`brain_capture` and then `brain_govern` write memory.
+`brain_capture` and then `brain_govern` write memory. Leave `subjects` empty
+unless the lesson is the source of truth for that key: the Brain treats each
+subject as a supersession key, not a tag.
 
 ---
 

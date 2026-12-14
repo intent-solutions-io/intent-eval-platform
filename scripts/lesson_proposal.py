@@ -7,6 +7,12 @@ that call. It reads a lesson spec (JSON), checks it, and prints the
 ``brain_capture`` arguments: a title, the content with a fixed header, and the
 ``filePaths`` and ``subjects`` lists. It never calls the Brain or a model.
 
+``subjects`` are not tags. ``brain_capture`` treats each one as a supersession
+key: a promoted memory supersedes older memories that declare the same
+subject. Leave ``subjects`` empty unless the lesson is the current source of
+truth for that key. Each subject must be a lowercase dot or hyphen slug of at
+most 96 characters, and a lesson may declare at most 8.
+
 The header follows the intent-os content-header contract (repo, commit,
 source refs, problem, verified cause, fix, tests, applicable policy, scope,
 limitations, supersedes), so revision and provenance travel in the content
@@ -65,6 +71,9 @@ REQUIRED = ("title", "repo", "commit", "source_refs", "problem", "verified_cause
             "fix", "tests", "scope", "lesson")
 OPTIONAL_TEXT = ("applicable_policy", "limitations", "supersedes")
 LIST_FIELDS = ("source_refs", "file_paths", "subjects", "supersedes")
+SUBJECT = re.compile(r"^[a-z0-9]+(?:[.-][a-z0-9]+)*$")
+MAX_SUBJECTS = 8
+MAX_SUBJECT_LENGTH = 96
 
 SHA = re.compile(r"^[0-9a-f]{40}$")
 SUSPECT_SHAPES = (
@@ -242,6 +251,14 @@ def check(spec: dict, partners, root: Path, members_root=None, verify_tracked=Fa
         if not problems and not from_url:
             at_commit.append(normalize(path)[0])
 
+    subjects = as_list(spec.get("subjects"))
+    if len(subjects) > MAX_SUBJECTS:
+        findings.append(f"subjects: at most {MAX_SUBJECTS} supersession keys")
+    for subject in subjects:
+        if len(subject) > MAX_SUBJECT_LENGTH or not SUBJECT.fullmatch(subject):
+            findings.append(f"subjects: {subject!r} is not a lowercase dot or hyphen slug of at most "
+                            f"{MAX_SUBJECT_LENGTH} characters")
+
     for field in REQUIRED + OPTIONAL_TEXT + ("file_paths", "subjects"):
         for value in as_list(spec.get(field)):
             findings.extend(text_findings(field, str(value), partners))
@@ -261,7 +278,8 @@ def render(spec: dict) -> dict:
         text = "; ".join(" ".join(item.split()) for item in value)
         lines.append(f"{label}: {text or 'none'}")
     content = "\n".join(lines) + "\n\n" + spec["lesson"].strip() + "\n"
-    subjects = list(dict.fromkeys([spec["repo"], *as_list(spec.get("subjects"))]))
+    # Subjects are supersession keys: pass through only what the author declared.
+    subjects = list(dict.fromkeys(as_list(spec.get("subjects"))))
     return {
         "title": spec["title"],
         "content": content,

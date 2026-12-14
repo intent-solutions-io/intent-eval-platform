@@ -179,6 +179,27 @@ class SpecShape(unittest.TestCase):
         self.assertEqual([line for line in header if line.startswith("Commit:")], [f"Commit: {SHA}"])
 
 
+class Subjects(unittest.TestCase):
+    """brain_capture treats subjects as supersession keys, not tags."""
+
+    def test_repo_is_never_added_as_a_subject(self):
+        self.assertEqual(lp.render(spec(subjects=None))["subjects"], [])
+        self.assertNotIn("intent-eval-dashboard", lp.render(spec())["subjects"])
+
+    def test_subjects_must_be_capture_schema_slugs(self):
+        for bad in ("Zod Strict", "zod strict", "a..b", "-lead", "trail.", "a" * 97, "a_b"):
+            with self.subTest(subject=bad):
+                findings = lp.check(spec(subjects=[bad]), PARTNERS, ROOT)
+                self.assertTrue(any("is not a lowercase dot or hyphen slug" in f for f in findings), findings)
+        self.assertEqual(lp.check(spec(subjects=["hosting.vps", "iep.lessons.strict-consumers"]),
+                                  PARTNERS, ROOT), [])
+
+    def test_at_most_eight_subjects(self):
+        findings = lp.check(spec(subjects=[f"s{i}" for i in range(9)]), PARTNERS, ROOT)
+        self.assertIn("subjects: at most 8 supersession keys", findings)
+        self.assertEqual(lp.check(spec(subjects=[f"s{i}" for i in range(8)]), PARTNERS, ROOT), [])
+
+
 class Rendering(unittest.TestCase):
     def test_header_carries_every_contract_field_in_order(self):
         out = lp.render(spec())
@@ -186,7 +207,7 @@ class Rendering(unittest.TestCase):
         self.assertEqual(labels, [label for _, label in lp.HEADER_FIELDS])
         self.assertIn("Supersedes: none", out["content"])
         self.assertTrue(out["content"].rstrip().endswith("search consumers for strict schemas."))
-        self.assertEqual(out["subjects"][0], "intent-eval-dashboard")
+        self.assertEqual(out["subjects"], ["unified-report", "zod-strict"])
         self.assertEqual(out["filePaths"], ["src/eval-reports/unified-report.ts"])
 
 
