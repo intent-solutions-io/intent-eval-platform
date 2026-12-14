@@ -64,6 +64,7 @@ HEADER_FIELDS = (
 REQUIRED = ("title", "repo", "commit", "source_refs", "problem", "verified_cause",
             "fix", "tests", "scope", "lesson")
 OPTIONAL_TEXT = ("applicable_policy", "limitations", "supersedes")
+LIST_FIELDS = ("source_refs", "file_paths", "subjects", "supersedes")
 
 SHA = re.compile(r"^[0-9a-f]{40}$")
 SUSPECT_SHAPES = (
@@ -207,16 +208,25 @@ def as_list(value) -> list:
 
 def check(spec: dict, partners, root: Path, members_root=None, verify_tracked=False) -> list:
     findings = []
-    for field in REQUIRED:
+    for field in dict.fromkeys(REQUIRED + OPTIONAL_TEXT + LIST_FIELDS):
         value = spec.get(field)
-        if value is None or (isinstance(value, (str, list)) and not value):
+        allowed_list = field in LIST_FIELDS
+        if value is None:
+            if field in REQUIRED:
+                findings.append(f"{field}: required")
+            continue
+        items = value if (allowed_list and isinstance(value, list)) else [value]
+        if not all(isinstance(item, str) for item in items):
+            kind = "text or a list of text" if allowed_list else "text"
+            findings.append(f"{field}: must be {kind}")
+        elif field in REQUIRED and not any(item.strip() for item in items):
             findings.append(f"{field}: required")
     repos = known_repos(root)
     repo = spec.get("repo", "")
-    if repo and repo not in repos:
+    if isinstance(repo, str) and repo and repo not in repos:
         findings.append(f"repo: {repo!r} is not the umbrella or a platform member")
     commit = spec.get("commit", "")
-    if commit and not SHA.match(commit):
+    if isinstance(commit, str) and commit and not SHA.fullmatch(commit):
         findings.append("commit: must be a full 40-character lowercase SHA")
     if findings:
         return findings
@@ -248,7 +258,8 @@ def render(spec: dict) -> dict:
     lines = []
     for key, label in HEADER_FIELDS:
         value = as_list(spec.get(key))
-        lines.append(f"{label}: {'; '.join(value) if value else 'none'}")
+        text = "; ".join(" ".join(item.split()) for item in value)
+        lines.append(f"{label}: {text or 'none'}")
     content = "\n".join(lines) + "\n\n" + spec["lesson"].strip() + "\n"
     subjects = list(dict.fromkeys([spec["repo"], *as_list(spec.get("subjects"))]))
     return {
@@ -276,11 +287,15 @@ def main(argv=None) -> int:
     except (OSError, ValueError, TypeError) as error:
         print(f"lesson-proposal: unreadable spec: {error}", file=sys.stderr)
         return 2
-    partners = partner_pattern(args, ROOT)
-    if partners is None:
-        print("lesson-proposal: no partner-name pattern found; refusing (fail closed)", file=sys.stderr)
+    try:
+        partners = partner_pattern(args, ROOT)
+        if partners is None:
+            print("lesson-proposal: no partner-name pattern found; refusing (fail closed)", file=sys.stderr)
+            return 2
+        findings = check(spec, partners, ROOT, args.members_root, args.verify_tracked)
+    except (OSError, ValueError, KeyError, re.error) as error:
+        print(f"lesson-proposal: configuration error: {error}; refusing (fail closed)", file=sys.stderr)
         return 2
-    findings = check(spec, partners, ROOT, args.members_root, args.verify_tracked)
     if findings:
         for finding in findings:
             print(f"lesson-proposal: REFUSE {finding}", file=sys.stderr)

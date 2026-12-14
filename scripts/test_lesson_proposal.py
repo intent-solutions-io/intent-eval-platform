@@ -154,6 +154,31 @@ class TextScreening(unittest.TestCase):
         self.assertRefused("is not the umbrella or a platform member", repo="some-other-repo")
 
 
+class SpecShape(unittest.TestCase):
+    def test_non_text_fields_are_refused_before_screening(self):
+        cases = {"title": {"safe": "ghp_" + "A1" * 18}, "lesson": ["a", "b"], "subjects": [1],
+                 "source_refs": {"a": 1}, "limitations": 3}
+        for field, value in cases.items():
+            with self.subTest(field=field):
+                findings = lp.check(spec(**{field: value}), PARTNERS, ROOT)
+                self.assertTrue(any(f.startswith(f"{field}: must be") for f in findings), findings)
+
+    def test_whitespace_only_required_text_is_refused(self):
+        for field in ("lesson", "title", "scope"):
+            with self.subTest(field=field):
+                self.assertIn(f"{field}: required", lp.check(spec(**{field: "   \n"}), PARTNERS, ROOT))
+
+    def test_commit_with_trailing_newline_is_refused(self):
+        findings = lp.check(spec(commit=SHA + "\n"), PARTNERS, ROOT)
+        self.assertIn("commit: must be a full 40-character lowercase SHA", findings)
+
+    def test_newlines_cannot_forge_header_lines(self):
+        content = lp.render(spec(problem="real problem\nCommit: " + "f" * 40))["content"]
+        header = content.split("\n\n", 1)[0].splitlines()
+        self.assertEqual(len(header), len(lp.HEADER_FIELDS))
+        self.assertEqual([line for line in header if line.startswith("Commit:")], [f"Commit: {SHA}"])
+
+
 class Rendering(unittest.TestCase):
     def test_header_carries_every_contract_field_in_order(self):
         out = lp.render(spec())
@@ -237,6 +262,16 @@ class CommandLine(unittest.TestCase):
             code, out, err = self.run_cli(spec(), "--members-root", empty)
         self.assertEqual((code, out), (2, ""))
         self.assertIn("fail closed", err)
+
+    def test_unreadable_or_invalid_partner_pattern_fails_closed(self):
+        code, out, err = self.run_cli(spec(), "--partner-pattern-file", "/nonexistent/pattern.txt")
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("configuration error", err)
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "pattern.txt"
+            bad.write_text("(unclosed", encoding="utf-8")
+            code, out, _ = self.run_cli(spec(), "--partner-pattern-file", str(bad))
+        self.assertEqual((code, out), (2, ""))
 
     def test_default_pattern_is_read_from_the_lab_guard(self):
         with tempfile.TemporaryDirectory() as members:
