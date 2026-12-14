@@ -161,7 +161,7 @@ prints the `brain_capture` arguments, with repo, commit and source references
 in a fixed content header. It refuses a proposal that cites a path listed in
 [`lesson-exclusions.json`](./lesson-exclusions.json) or a path not tracked at
 that commit. It also refuses a partner name, a credential-shaped string, a
-local home path or an IP address. It never calls the Brain or a model. Only
+local home path or an IPv4 address. It never calls the Brain or a model. Only
 `brain_capture` and then `brain_govern` write memory.
 
 ---

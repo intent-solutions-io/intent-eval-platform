@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -80,6 +81,38 @@ class ExclusionCoverage(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertIsNotNone(lp.excluded_by(path, patterns))
         self.assertIsNone(lp.excluded_by("docs/sandboxes/x/data.md", patterns))
+
+    def test_dot_segments_cannot_hide_an_excluded_path(self):
+        for path in ("./evidence/private.json", "docs/../evidence/private.json", "evidence/./x/run.json"):
+            with self.subTest(path=path):
+                findings = lp.check(spec(repo="intent-eval-lab", file_paths=[path]), PARTNERS, ROOT)
+                self.assertTrue(any("is excluded by" in f for f in findings), findings)
+        self.assertTrue(lp.check(spec(repo="j-rig-skill-binary-eval", file_paths=["./skill/eval.smoke.yaml"]),
+                                 PARTNERS, ROOT))
+
+    def test_citing_an_excluded_directory_itself_is_refused(self):
+        for repo, path in (("intent-eval-core", "api/temp"), ("intent-eval-core", "api/temp/"),
+                           ("intent-eval-lab", "sandboxes/x/data"), ("intent-eval-dashboard", "src/secrets")):
+            with self.subTest(repo=repo, path=path):
+                findings = lp.check(spec(repo=repo, file_paths=[path]), PARTNERS, ROOT)
+                self.assertTrue(any("is excluded by" in f for f in findings), findings)
+
+    def test_github_blob_and_raw_urls_are_screened_like_paths(self):
+        for url in ("https://github.com/o/r/blob/main/.ingest-store/state.json",
+                    "https://github.com/o/r/raw/0123abc/site-internal/x.html",
+                    "https://raw.githubusercontent.com/o/r/main/.ingest-store/state.json",
+                    "https://github.com/o/r/blob/main/%2Eenv"):
+            with self.subTest(url=url):
+                findings = lp.check(spec(source_refs=[url]), PARTNERS, ROOT)
+                self.assertTrue(any("is excluded by" in f for f in findings), findings)
+        self.assertEqual(lp.ref_paths("https://github.com/o/r/pull/139"), [])
+
+    def test_drive_and_backslash_refs_are_refused_before_suffix_parsing(self):
+        for ref in ("C:/work/notes.txt", "C:\\work\\notes.txt", "src\\a.ts:12"):
+            with self.subTest(ref=ref):
+                findings = lp.check(spec(source_refs=[ref]), PARTNERS, ROOT)
+                self.assertTrue(any("repo-relative" in f or "POSIX path" in f for f in findings), findings)
+        self.assertEqual(lp.ref_paths("src/a.ts:12-20#L3"), [("src/a.ts", False)])
 
     def test_paths_inside_source_refs_are_checked_too(self):
         findings = lp.check(spec(file_paths=[], source_refs=["config/.env.local#L3"]), PARTNERS, ROOT)
@@ -157,6 +190,20 @@ class TrackedVerification(unittest.TestCase):
                                   verify_tracked=True), [])
         findings = lp.check(self.proposal("local-notes.md"), PARTNERS, self.root, verify_tracked=True)
         self.assertEqual(findings, [f"path 'local-notes.md' is not tracked in {lp.UMBRELLA} at {self.commit[:12]}"])
+
+
+    def test_inherited_git_dir_cannot_redirect_the_tracked_check(self):
+        other = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, other)
+        git = ["git", "-C", str(other), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+        subprocess.run(git[:3] + ["init", "-q"], check=True)
+        (other / "only-in-other.md").write_text("x\n", encoding="utf-8")
+        subprocess.run(git + ["add", "."], check=True)
+        subprocess.run(git + ["commit", "-q", "--no-verify", "-m", "other"], check=True)
+        other_commit = subprocess.run(git[:3] + ["rev-parse", "HEAD"], check=True,
+                                      capture_output=True, text=True).stdout.strip()
+        with unittest.mock.patch.dict("os.environ", {"GIT_DIR": str(other / ".git")}):
+            self.assertFalse(lp.tracked(self.root, other_commit, "only-in-other.md"))
 
 
 class CommandLine(unittest.TestCase):

@@ -36,10 +36,13 @@ stderr; 2 on unreadable input or a missing partner pattern (fail closed).
 import argparse
 import fnmatch
 import json
+import os
+import posixpath
 import re
 import subprocess
 import sys
 from pathlib import Path, PurePosixPath
+from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 UMBRELLA = "intent-eval-platform"
@@ -63,7 +66,7 @@ REQUIRED = ("title", "repo", "commit", "source_refs", "problem", "verified_cause
 OPTIONAL_TEXT = ("applicable_policy", "limitations", "supersedes")
 
 SHA = re.compile(r"^[0-9a-f]{40}$")
-SECRET_PATTERNS = (
+SUSPECT_SHAPES = (
     ("GitHub token", re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}")),
     ("API key", re.compile(r"\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{16,}")),
     ("AWS key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
@@ -103,31 +106,63 @@ def excluded_by(path: str, patterns: list):
             stem = pattern.rstrip("/")
             if "/" in stem or "*" in stem:
                 # Anchored at the repo root, as in .gitignore; "**/" may match no directory.
-                prefixes = ["/".join(parts[:i]) for i in range(1, len(parts))]
+                prefixes = ["/".join(parts[:i]) for i in range(1, len(parts) + 1)]
                 stems = {stem, stem.replace("**/", "")}
                 if any(fnmatch.fnmatchcase(p, s) for p in prefixes for s in stems):
                     return pattern
-            elif stem in parts[:-1] or stem == path:
+            elif stem in parts:
                 return pattern
         elif fnmatch.fnmatchcase(path, pattern) or fnmatch.fnmatchcase(name, pattern) or "**/" in pattern and fnmatch.fnmatchcase(path, pattern.replace("**/", "")):
             return pattern
     return None
 
 
+DRIVE = re.compile(r"^[A-Za-z]:")
+
+
+def normalize(path: str):
+    """Return (repo-relative POSIX path, None) or (None, finding)."""
+    if not path or path.startswith(("/", "~")) or DRIVE.match(path):
+        return None, f"path {path!r} must be repo-relative"
+    if "\\" in path:
+        return None, f"path {path!r} must be a POSIX path inside the repo"
+    clean = posixpath.normpath(path)
+    if clean in (".", "") or clean == ".." or clean.startswith("../"):
+        return None, f"path {path!r} must be a POSIX path inside the repo"
+    return clean, None
+
+
 def path_findings(path: str, patterns: list) -> list:
-    if not path or path.startswith(("/", "~")) or re.match(r"^[A-Za-z]:[\\/]", path):
-        return [f"path {path!r} must be repo-relative"]
-    if "\\" in path or ".." in PurePosixPath(path).parts:
-        return [f"path {path!r} must be a POSIX path inside the repo"]
-    hit = excluded_by(path, patterns)
+    clean, problem = normalize(path)
+    if problem:
+        return [problem]
+    hit = excluded_by(clean, patterns)
     return [f"path {path!r} is excluded by {hit!r}"] if hit else []
 
 
+GITHUB_FILE = re.compile(r"^/[^/]+/[^/]+/(?:blob|raw|tree)/[^/]+/(.+)$")
+RAW_FILE = re.compile(r"^/[^/]+/[^/]+/[^/]+/(.+)$")
+
+
 def ref_paths(ref: str) -> list:
-    """Repo-relative paths named by a source ref (URLs and bare #N refs carry none)."""
-    if re.match(r"^[a-z]+://", ref) or re.match(r"^[\w.-]+/[\w.-]+#\d+$", ref) or ref.startswith("#"):
+    """Paths named by a source ref, as (path, from_url) pairs.
+
+    PR and issue refs carry no path. GitHub blob, raw and tree URLs name a
+    repository file, so their path is screened like a bare path (but not
+    checked against the commit, because the URL names its own revision).
+    """
+    if DRIVE.match(ref) or "\\" in ref:
+        return [(ref, False)]
+    if re.match(r"^[a-z][a-z0-9+.-]*://", ref, re.IGNORECASE):
+        url = urlparse(ref)
+        host = (url.hostname or "").lower()
+        pattern = GITHUB_FILE if host == "github.com" else RAW_FILE if host == "raw.githubusercontent.com" else None
+        match = pattern.match(url.path) if pattern else None
+        return [(unquote(match.group(1)), True)] if match else []
+    if re.match(r"^[\w.-]+/[\w.-]+#\d+$", ref) or ref.startswith("#"):
         return []
-    return [ref.split("#", 1)[0].split(":", 1)[0]]
+    path = re.sub(r":\d+(?:-\d+)?$", "", ref.split("#", 1)[0])
+    return [(path, False)]
 
 
 def partner_pattern(args, root: Path):
@@ -145,9 +180,9 @@ def text_findings(field: str, value: str, partners) -> list:
     findings = []
     if partners.search(value):
         findings.append(f"{field}: contains a partner name")
-    for label, pattern in SECRET_PATTERNS:
-        if pattern.search(value):
-            findings.append(f"{field}: contains a {label}")
+    for kind, shape in SUSPECT_SHAPES:
+        if shape.search(value):
+            findings.append(f"{field}: contains a {kind}")
     if HOME_PATH.search(value):
         findings.append(f"{field}: contains a local home path")
     if IPV4.search(value):
@@ -156,9 +191,11 @@ def text_findings(field: str, value: str, partners) -> list:
 
 
 def tracked(checkout: Path, commit: str, path: str) -> bool:
+    # Inherited GIT_DIR, GIT_WORK_TREE and friends would override -C.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     result = subprocess.run(
         ["git", "-C", str(checkout), "cat-file", "-e", f"{commit}:{path}"],
-        capture_output=True, check=False)
+        capture_output=True, check=False, env=env)
     return result.returncode == 0
 
 
@@ -185,11 +222,15 @@ def check(spec: dict, partners, root: Path, members_root=None, verify_tracked=Fa
         return findings
 
     patterns = load_exclusions(root, repo)
-    cited = as_list(spec.get("file_paths"))
+    cited = [(path, False) for path in as_list(spec.get("file_paths"))]
     for ref in as_list(spec.get("source_refs")):
         cited.extend(ref_paths(ref))
-    for path in dict.fromkeys(cited):
-        findings.extend(path_findings(path, patterns))
+    at_commit = []
+    for path, from_url in dict.fromkeys(cited):
+        problems = path_findings(path, patterns)
+        findings.extend(problems)
+        if not problems and not from_url:
+            at_commit.append(normalize(path)[0])
 
     for field in REQUIRED + OPTIONAL_TEXT + ("file_paths", "subjects"):
         for value in as_list(spec.get(field)):
@@ -197,7 +238,7 @@ def check(spec: dict, partners, root: Path, members_root=None, verify_tracked=Fa
 
     if verify_tracked and not findings:
         checkout = Path(members_root or root) / repos[repo] if repo != UMBRELLA else root
-        for path in dict.fromkeys(cited):
+        for path in dict.fromkeys(at_commit):
             if not tracked(checkout, commit, path):
                 findings.append(f"path {path!r} is not tracked in {repo} at {commit[:12]}")
     return findings
