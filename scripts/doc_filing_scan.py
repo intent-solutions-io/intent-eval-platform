@@ -19,6 +19,8 @@ two different documents (the sequence is global and never reused).
 
 Usage:
     python3 scripts/doc_filing_scan.py --path .            # this checkout's git index
+    python3 scripts/doc_filing_scan.py --path . --repo intent-eval-dashboard
+        # a member scanning itself, so its GOVERNED_ELSEWHERE rules apply
     python3 scripts/doc_filing_scan.py --members [--json OUT]
         # each member checkout's origin/main, located through ecosystem.json;
         # --members-root DIR when the checkouts live elsewhere
@@ -194,14 +196,24 @@ def main(argv=None):
         "--members-root", type=Path, default=ROOT,
         help="directory holding the umbrella and member checkouts (default: this repo)",
     )
+    parser.add_argument(
+        "--repo",
+        help="with --path: the repo being scanned, so its GOVERNED_ELSEWHERE rules apply "
+             "(default: the umbrella)",
+    )
     parser.add_argument("--json", type=Path, help="write the full report here")
     parser.add_argument("--check", action="store_true", help="exit 1 on any finding")
     args = parser.parse_args(argv)
 
+    manifest = json.loads((ROOT / "ecosystem.json").read_text())
+    known = ["intent-eval-platform", *(r["name"] for r in manifest["repos"])]
+    if args.repo and not args.path:
+        parser.error("--repo applies only with --path")
+    if args.repo and args.repo not in known:
+        parser.error(f"--repo must be one of: {', '.join(known)}")
     if args.path:
-        targets = [("intent-eval-platform", args.path, None)]
+        targets = [(args.repo or "intent-eval-platform", args.path, None)]
     else:
-        manifest = json.loads((ROOT / "ecosystem.json").read_text())
         base = args.members_root
         targets = [("intent-eval-platform", base, "origin/main")] + [
             (r["name"], base / (r.get("checkout_dir") or r["name"]), "origin/main")

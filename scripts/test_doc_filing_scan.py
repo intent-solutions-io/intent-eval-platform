@@ -1,6 +1,12 @@
 """Tests for the /doc-filing v4.5 classifier."""
 
+import contextlib
+import io
+import shutil
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 
 import doc_filing_scan as scan
 
@@ -86,6 +92,46 @@ class Scan(unittest.TestCase):
         self.assertEqual(problems, [])
         self.assertTrue(report["has_index"])
         self.assertEqual(report["reused_numbers"], {})
+
+
+class RepoOption(unittest.TestCase):
+    """--path --repo applies the scanned member's own GOVERNED_ELSEWHERE rules."""
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root)
+        docs = self.root / "000-docs"
+        (docs / "evidence" / "run").mkdir(parents=True)
+        (docs / "000-INDEX.md").write_text("# Index\n", encoding="utf-8")
+        (docs / "evidence" / "run" / "home.png").write_bytes(b"png")
+        git = ["git", "-C", str(self.root)]
+        subprocess.run(git + ["init", "-q"], check=True)
+        subprocess.run(git + ["add", "."], check=True)
+
+    def run_main(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                return scan.main(list(args)), out.getvalue(), err.getvalue()
+            except SystemExit as exit_:
+                return exit_.code, out.getvalue(), err.getvalue()
+
+    def test_member_rules_apply_only_when_the_repo_is_named(self):
+        code, out, _ = self.run_main("--path", str(self.root), "--check")
+        self.assertEqual(code, 1)
+        self.assertTrue(out.startswith("intent-eval-platform "))
+        code, out, _ = self.run_main("--path", str(self.root), "--repo", "intent-eval-dashboard", "--check")
+        self.assertEqual(code, 0)
+        self.assertTrue(out.startswith("intent-eval-dashboard "))
+        self.assertIn("governed-elsewhere=1", out)
+
+    def test_unknown_repo_and_repo_without_path_are_usage_errors(self):
+        code, _, err = self.run_main("--path", str(self.root), "--repo", "not-a-member")
+        self.assertEqual(code, 2)
+        self.assertIn("--repo must be one of", err)
+        code, _, err = self.run_main("--members", "--repo", "intent-eval-dashboard")
+        self.assertEqual(code, 2)
+        self.assertIn("only with --path", err)
 
 
 if __name__ == "__main__":
