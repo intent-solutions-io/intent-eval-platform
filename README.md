@@ -152,6 +152,18 @@ set `BEADS_DIR` to your existing shared workspace. Do not initialize a second
 database inside this umbrella or its members. Database files and exports stay
 outside this repository's Git history.
 
+### Proposing a lesson to the Brain
+
+A verified engineering finding can become a governed Brain lesson. Write it as
+a JSON spec, then run
+`python3 scripts/lesson_proposal.py SPEC.json --verify-tracked`. The script
+prints the `brain_capture` arguments, with repo, commit and source references
+in a fixed content header. It refuses a proposal that cites a path listed in
+[`lesson-exclusions.json`](./lesson-exclusions.json) or a path not tracked at
+that commit. It also refuses a partner name, a credential-shaped string, a
+local home path or an IPv4 address. It never calls the Brain or a model. Only
+`brain_capture` and then `brain_govern` write memory.
+
 ---
 
 ## Changelog — what shipped where

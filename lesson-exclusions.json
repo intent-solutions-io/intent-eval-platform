@@ -1,0 +1,65 @@
+{
+  "schema": "iep/lesson-exclusions/v1",
+  "description": "Paths a Brain lesson proposal may never cite. Applied by scripts/lesson_proposal.py before anything is sent to brain_capture or to any model. A trailing slash matches that directory at any depth; other entries are fnmatch globs tested against the full path and against the file name.",
+  "common": [
+    ".env*",
+    "*.env",
+    "*.sops.yaml",
+    "*.sops.json",
+    ".env.sops",
+    "secrets.*",
+    "secrets/",
+    ".secrets/",
+    ".sops-decrypted/",
+    "*.dec",
+    "*.pem",
+    "*.key",
+    "*.db",
+    "*.db-*",
+    ".dolt/",
+    ".beads/",
+    ".beads-credential-key",
+    "node_modules/",
+    ".pnpm-store/",
+    "dist/",
+    "build/",
+    "out/",
+    "coverage/",
+    ".nyc_output/",
+    "reports/",
+    "__pycache__/",
+    ".venv/",
+    "*.log"
+  ],
+  "repos": {
+    "intent-eval-platform": [],
+    "intent-eval-core": ["api/temp/"],
+    "intent-eval-lab": [
+      ".private/",
+      "projects/",
+      "evidence/**/*.json",
+      "evidence/**/*.png",
+      "evidence/**/*.html",
+      "evidence/**/*.zip",
+      "sandboxes/**/data/",
+      "sandboxes/**/volumes/",
+      "sandboxes/**/cookies.json",
+      "sandboxes/**/postgres-data/"
+    ],
+    "intent-audit-harness": ["tests/fixtures/audit/**/reports/"],
+    "j-rig-skill-binary-eval": [
+      "skill/eval.smoke.yaml",
+      "evidence/**/eval.stderr.log",
+      ".ci-verifier-fixture/",
+      ".ci-crap-provider/",
+      ".ci-skill-gates-provider/"
+    ],
+    "intent-rollout-gate": ["evidence/"],
+    "intent-eval-dashboard": [
+      ".ingest-store/",
+      "site-internal/",
+      ".audit-harness-cache/",
+      "scratch/"
+    ]
+  }
+}
