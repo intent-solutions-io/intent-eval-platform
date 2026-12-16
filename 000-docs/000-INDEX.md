@@ -9,6 +9,7 @@ Filed under the `/doc-filing` v4.5 standard. Numbers are one global sequence; `0
 | 003 | [003-PP-PLAN-platform-strategy-trust-layer-and-rigor.md](003-PP-PLAN-platform-strategy-trust-layer-and-rigor.md) | Platform strategy: the trust layer, built on statistical rigor |
 | 004 | [004-RA-AUDT-contract-and-artifact-compatibility-matrix.md](004-RA-AUDT-contract-and-artifact-compatibility-matrix.md) | Contract and artifact compatibility matrix |
 | 005 | [005-RA-AUDT-doc-filing-compliance-matrix.md](005-RA-AUDT-doc-filing-compliance-matrix.md) | Document-filing compliance across the seven repositories |
+| 006 | [006-DR-REFF-hook-responsibility-register.md](006-DR-REFF-hook-responsibility-register.md) | Which session automation runs on which event, who owns it and its time budget (sanitized) |
 
 ## After-action reports (`000-aars/`)
 
