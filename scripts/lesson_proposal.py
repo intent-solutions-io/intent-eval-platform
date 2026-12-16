@@ -31,12 +31,20 @@ A proposal is refused when:
   or ``--partner-pattern-file``), a credential-shaped string, a local home
   path, or an IPv4 address.
 
+``--screen-text`` applies the same text screens (partner name, credential
+shape, home path, IPv4) to text read from stdin, for callers that send
+something other than a lesson to the Brain, such as a search query. It prints
+nothing to stdout and never echoes the text.
+
 Usage:
     python3 scripts/lesson_proposal.py SPEC.json [--verify-tracked]
         [--members-root DIR] [--partner-pattern-file FILE]
+    python3 scripts/lesson_proposal.py --screen-text [--label NAME]
+        [--members-root DIR] [--partner-pattern-file FILE] < TEXT
 
-Exit 0 with the proposal as JSON on stdout; 1 with one finding per line on
-stderr; 2 on unreadable input or a missing partner pattern (fail closed).
+Exit 0 with the proposal as JSON on stdout (nothing, for ``--screen-text``);
+1 with one finding per line on stderr; 2 on unreadable input or a missing
+partner pattern (fail closed).
 """
 
 import argparse
@@ -200,6 +208,22 @@ def text_findings(field: str, value: str, partners) -> list:
     return findings
 
 
+MAX_SCREEN_TEXT = 4000
+CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+
+
+def screen_text(label: str, value: str, partners) -> list:
+    """Findings for free text that is about to leave this machine."""
+    if not value.strip():
+        return [f"{label}: empty"]
+    if len(value) > MAX_SCREEN_TEXT:
+        return [f"{label}: longer than {MAX_SCREEN_TEXT} characters"]
+    findings = text_findings(label, value, partners)
+    if CONTROL.search(value):
+        findings.append(f"{label}: contains a control character")
+    return findings
+
+
 def tracked(checkout: Path, commit: str, path: str) -> bool:
     # Inherited GIT_DIR, GIT_WORK_TREE and friends would override -C.
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -288,15 +312,45 @@ def render(spec: dict) -> dict:
     }
 
 
+def screen_main(args) -> int:
+    if args.spec is not None or args.verify_tracked:
+        print("lesson-proposal: --screen-text takes its text from stdin and no spec", file=sys.stderr)
+        return 2
+    if not re.fullmatch(r"[a-z][a-z0-9 _-]{0,31}", args.label):
+        print("lesson-proposal: --label must be a short lowercase name", file=sys.stderr)
+        return 2
+    try:
+        value = sys.stdin.read()
+        partners = partner_pattern(args, ROOT)
+        if partners is None:
+            print("lesson-proposal: no partner-name pattern found; refusing (fail closed)", file=sys.stderr)
+            return 2
+        findings = screen_text(args.label, value, partners)
+    except (OSError, ValueError, KeyError, re.error) as error:
+        print(f"lesson-proposal: configuration error: {error}; refusing (fail closed)", file=sys.stderr)
+        return 2
+    for finding in findings:
+        print(f"lesson-proposal: REFUSE {finding}", file=sys.stderr)
+    return 1 if findings else 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("spec", help="lesson spec JSON file, or - for stdin")
+    parser.add_argument("spec", nargs="?", help="lesson spec JSON file, or - for stdin")
+    parser.add_argument("--screen-text", action="store_true",
+                        help="screen text from stdin with the lesson text screens; print nothing to stdout")
+    parser.add_argument("--label", default="text",
+                        help="name used for the screened text in findings (default: text)")
     parser.add_argument("--verify-tracked", action="store_true",
                         help="require every cited path to exist in the repo at the commit")
     parser.add_argument("--members-root", help="directory holding the member checkouts")
     parser.add_argument("--partner-pattern-file",
                         help="regex file; default reads the Lab partner-name guard")
     args = parser.parse_args(argv)
+    if args.screen_text:
+        return screen_main(args)
+    if args.spec is None:
+        parser.error("a lesson spec is required unless --screen-text is given")
     try:
         raw = sys.stdin.read() if args.spec == "-" else Path(args.spec).read_text(encoding="utf-8")
         spec = json.loads(raw)

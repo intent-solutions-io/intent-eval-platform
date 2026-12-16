@@ -304,5 +304,72 @@ class CommandLine(unittest.TestCase):
         self.assertIn("contains a partner name", err)
 
 
+class ScreenText(unittest.TestCase):
+    """--screen-text reuses the lesson text screens for text that is not a lesson (a search query)."""
+
+    def run_screen(self, text, *extra, pattern=PARTNERS.pattern):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = ["--screen-text", *extra]
+            if pattern is not None:
+                path = Path(tmp) / "pattern.txt"
+                path.write_text(pattern, encoding="utf-8")
+                args += ["--partner-pattern-file", str(path)]
+            out, err = io.StringIO(), io.StringIO()
+            with unittest.mock.patch("sys.stdin", io.StringIO(text)), \
+                    contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = lp.main(args)
+            return code, out.getvalue(), err.getvalue()
+
+    def test_clean_text_passes_and_prints_nothing(self):
+        self.assertEqual(self.run_screen("strict schema consumers", "--label", "query"), (0, "", ""))
+
+    def test_every_lesson_text_screen_applies(self):
+        cases = {
+            "contains a partner name": "what did ACMECORP ask for",
+            "contains a GitHub token": "ghp_" + "A1" * 18,
+            "contains a bearer credential": "Authorization: Bearer " + "a1B2" * 8,
+            "contains a local home path": "notes under /" + "home/someone/plans",
+            "contains an IPv4 address": "host 10.1.2.3 is slow",
+            "contains a control character": "strict\x1b[2Jschemas",
+        }
+        for fragment, text in cases.items():
+            with self.subTest(fragment=fragment):
+                code, out, err = self.run_screen(text, "--label", "query")
+                self.assertEqual((code, out), (1, ""))
+                self.assertIn(f"REFUSE query: {fragment}", err)
+
+    def test_findings_never_echo_the_screened_text(self):
+        secret = "ghp_" + "Z9" * 18
+        _, out, err = self.run_screen(f"token {secret} for Acmecorp")
+        self.assertNotIn(secret, out + err)
+        self.assertNotIn("Acmecorp", out + err)
+
+    def test_empty_and_oversized_text_are_refused(self):
+        self.assertEqual(self.run_screen("  \n")[0], 1)
+        code, _, err = self.run_screen("a" * (lp.MAX_SCREEN_TEXT + 1))
+        self.assertEqual(code, 1)
+        self.assertIn("longer than", err)
+
+    def test_screen_uses_the_same_function_as_the_lesson_gate(self):
+        text = "seen at Globex Labs from 10.0.0.1"
+        self.assertEqual(lp.screen_text("lesson", text, PARTNERS), lp.text_findings("lesson", text, PARTNERS))
+
+    def test_missing_or_broken_partner_pattern_fails_closed(self):
+        with tempfile.TemporaryDirectory() as empty:
+            code, out, err = self.run_screen("anything", "--members-root", empty, pattern=None)
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("fail closed", err)
+        self.assertEqual(self.run_screen("anything", pattern="(unclosed")[0], 2)
+
+    def test_screen_mode_rejects_a_spec_and_a_bad_label(self):
+        self.assertEqual(self.run_screen("x", "spec.json")[0], 2)
+        self.assertEqual(self.run_screen("x", "--label", "Bad Label!")[0], 2)
+
+    def test_a_spec_is_still_required_without_screen_mode(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as raised:
+            lp.main([])
+        self.assertEqual(raised.exception.code, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

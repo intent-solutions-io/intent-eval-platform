@@ -1,0 +1,139 @@
+name: Brain advisory (team mode)
+
+# ADVISORY ONLY. This workflow is never a required check and must never become
+# one: it asks the governed Brain for citations, and the Brain is allowed to be
+# away. With no secrets configured the run is green and says
+# "skipped: not configured". Lane document: 000-docs/007-DR-GUID-brain-advisory-lane.md
+#
+# What it does: a health check, then one cited search. It proposes nothing and
+# has no path to promote, approve or change anything in the Brain.
+#
+# Who can reach the secrets: only this repository's own runs. There is no
+# pull_request or pull_request_target trigger. workflow_dispatch needs write
+# access to this repository; a fork's copy of this file runs in the fork, with
+# the fork's (empty) secrets. The workflow_run trigger is limited by the job
+# condition to failed push runs on this repository's main branch, and it checks
+# out the default branch, never a pull-request head.
+#
+# Settings, by NAME (values live in Actions secrets of the `brain-advisory`
+# environment, or of the repository; nothing is read from anywhere else):
+#   secrets  TEAMKB_API_URL, TEAMKB_API_TOKEN, TEAMKB_TENANT_ID   the Brain lane
+#   secrets  TS_OIDC_CLIENT_ID, TS_AUDIENCE                       private-network reach
+#   variable BRAIN_TS_TAGS (optional, default tag:brain-ci)       network tag for the runner
+
+on:
+  workflow_dispatch:
+    inputs:
+      query:
+        description: "Search query (screened before it is sent). Empty runs the health check only."
+        required: false
+        default: ""
+        type: string
+  workflow_run:
+    workflows:
+      - "Lint (YAML + Actions)"
+      - "Typos (spell-check)"
+      - "Doc Quality"
+      - "CodeQL"
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: brain-advisory-${{ github.event.workflow_run.id || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  advise:
+    name: brain-advisory
+    # A failed CI run on main, pushed to this repository, or a manual dispatch. Nothing from a fork.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The owner restricts this environment to the main branch, so a run from any
+    # other branch cannot read the secrets even when a collaborator dispatches it.
+    environment: brain-advisory
+    permissions:
+      contents: read
+      id-token: write # only for the network step's OIDC exchange; no repository write of any kind
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Check which settings are present (names only, never values)
+        id: cfg
+        env:
+          TEAMKB_API_URL: ${{ secrets.TEAMKB_API_URL }}
+          TEAMKB_API_TOKEN: ${{ secrets.TEAMKB_API_TOKEN }}
+          TEAMKB_TENANT_ID: ${{ secrets.TEAMKB_TENANT_ID }}
+          TS_OIDC_CLIENT_ID: ${{ secrets.TS_OIDC_CLIENT_ID }}
+          TS_AUDIENCE: ${{ secrets.TS_AUDIENCE }}
+        run: |
+          brain=false
+          network=false
+          if [ -n "$TEAMKB_API_URL" ] && [ -n "$TEAMKB_API_TOKEN" ] && [ -n "$TEAMKB_TENANT_ID" ]; then brain=true; fi
+          if [ -n "$TS_OIDC_CLIENT_ID" ] && [ -n "$TS_AUDIENCE" ]; then network=true; fi
+          echo "brain=$brain" >> "$GITHUB_OUTPUT"
+          echo "network=$network" >> "$GITHUB_OUTPUT"
+          echo "Brain settings present: $brain. Network settings present: $network."
+
+      # ── OWNER PART ──────────────────────────────────────────────────────────
+      # This step needs the owner: a federated network identity for this
+      # repository, a tag that may reach the Brain API port and nothing else, and
+      # the two secrets below. Until they exist the step is skipped and the lane
+      # reports the Brain as unreachable, which is a green, advisory outcome.
+      - name: Join the private network (owner-configured, skipped until then)
+        if: steps.cfg.outputs.brain == 'true' && steps.cfg.outputs.network == 'true'
+        continue-on-error: true
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OIDC_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: ${{ vars.BRAIN_TS_TAGS || 'tag:brain-ci' }}
+
+      # The text screens read the partner-name pattern from the Lab's guard. If
+      # this fails, the screen fails closed and no query is sent.
+      - name: Fetch the partner-name pattern for the text screens
+        if: steps.cfg.outputs.brain == 'true'
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          repository: jeremylongshore/intent-eval-lab
+          path: intent-eval-lab
+          sparse-checkout: .github/workflows/partner-name-guard.yml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Brain health and cited search (advisory)
+        env:
+          TEAMKB_API_URL: ${{ secrets.TEAMKB_API_URL }}
+          TEAMKB_API_TOKEN: ${{ secrets.TEAMKB_API_TOKEN }}
+          TEAMKB_TENANT_ID: ${{ secrets.TEAMKB_TENANT_ID }}
+          CONFIGURED: ${{ steps.cfg.outputs.brain }}
+          QUERY: ${{ inputs.query }}
+          FAILED_WORKFLOW: ${{ github.event.workflow_run.name }}
+        run: |
+          query="$QUERY"
+          if [ -z "$query" ] && [ -n "$FAILED_WORKFLOW" ]; then query="$FAILED_WORKFLOW failure"; fi
+          {
+            echo "## Brain advisory"
+            echo
+            node scripts/brain_team.mjs status
+            if [ "$CONFIGURED" = "true" ] && [ -n "$query" ]; then
+              echo
+              node scripts/brain_team.mjs search --limit 5 -- "$query"
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"

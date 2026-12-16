@@ -166,6 +166,12 @@ local home path or an IPv4 address. It never calls the Brain or a model. Only
 unless the lesson is the source of truth for that key: the Brain treats each
 subject as a supersession key, not a tag.
 
+From CI or another machine, `node scripts/brain_team.mjs` reaches the Brain in
+team mode with a member token: `status`, `search` and `propose`. It is advisory
+and exits 0 when the Brain is away. It refuses an admin token, has no promotion
+path, and sends a proposal only if the gate above reproduces it from the spec.
+See [the lane guide](./000-docs/007-DR-GUID-brain-advisory-lane.md).
+
 ---
 
 ## Changelog — what shipped where
