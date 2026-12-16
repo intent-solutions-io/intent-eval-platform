@@ -50,13 +50,15 @@ jobs:
       - name: Install yamllint
         run: pip install --no-cache-dir "yamllint==1.35.1"
 
-      - name: Check workflow references, signing pins, lesson exclusions and aggregate changelog behavior
+      - name: Check workflow references, signing pins, lesson exclusions, doc filing and aggregate changelog behavior
         run: |
           python3 -m unittest discover -s scripts -p test_workflow_refs.py
           python3 -m unittest discover -s scripts -p test_checkout_boundaries.py
           python3 -m unittest discover -s scripts -p test_signing_pins.py
           python3 -m unittest discover -s scripts -p test_lesson_proposal.py
+          python3 -m unittest discover -s scripts -p test_doc_filing_scan.py
           python3 scripts/signing_pins.py --path .
+          python3 scripts/doc_filing_scan.py --path . --baseline 000-docs/.filing-baseline.json --check
           node --test scripts/test-aggregate-changelog.mjs
 
       - name: Run yamllint (--strict — warnings fail the gate)

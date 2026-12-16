@@ -43,7 +43,7 @@ different documents. The standard says the sequence is global and is never reuse
 The umbrella row is after this change. Its four exceptions are descriptions longer than four
 words.
 
-## 3. Platform house codes (exception pending registration)
+## 3. Platform house codes (registered in v4.6 on 2026-12-16)
 
 Every member repository uses some codes that the v4.5 master tables do not list. Counts are
 files across all seven repositories:
@@ -117,12 +117,30 @@ exceptions. Each sequence continues from its highest number, and no number is re
 
 ## 6. Owner decisions
 
-- **F1 — House codes.** Should `RR`, `AT-SPEC`, `AT-DECR`, `AT-STND`, `AA-AUDT` and `AA-EVAL` be
-  registered in the canonical standard (a v4.6 change to the `/doc-filing` skill), or stay a
-  platform-local exception?
-  - **Recommendation:** register them, because the decision-council skill already depends on
-    `AT-DECR`.
-- **F2 — Legacy names.** Should the 53 legacy misnamed files be renamed, with links repaired, or
-  frozen as documented exceptions while the standard is enforced on new files only?
-  - **Recommendation:** freeze them. Then add the scanner to each member's CI with a frozen legacy
-    baseline, so a new non-compliant document fails while the existing ones stay put.
+Both decisions were made by the owner on 2026-12-16.
+
+- **F1 — House codes: registered.** `RR` (Research & Reconnaissance, with types `LAND`, `INTL`,
+  `BIBL`, `RUNB`, `REFF`), `AT-SPEC`, `AT-DECR`, `AT-STND`, `AA-AUDT` and `AA-EVAL` are listed in
+  the canonical standard from v4.6. Files that use them are compliant as named, so the §2
+  "Exception" column now counts only over-long descriptions.
+- **F2 — Legacy names: frozen.** The legacy misnamed files stay as they are, because renaming
+  them breaks links other documents and outside readers rely on. Each repository commits the list
+  at `000-docs/.filing-baseline.json`. The list can only shrink: a new file is never added, and an
+  entry whose file is renamed or removed must be deleted from it.
+
+### 6.1 How the standard is enforced on new documents
+
+`scripts/doc_filing_scan.py --path . --baseline 000-docs/.filing-baseline.json --check` fails when:
+
+- a document that is not in the baseline has any finding, including a description over the word
+  limit;
+- a number is reused that the baseline does not already record;
+- a baseline entry no longer has a finding (it is stale and must be removed);
+- `000-INDEX.md` is missing, or the baseline cannot be read.
+
+The umbrella runs it in its required lint job. Each member repository calls
+`.github/workflows/doc-filing-reusable.yml` pinned to a commit of this repository, with its own
+committed baseline.
+
+The folder moves in §4.1 are still corrections to make, not exceptions. Until each one lands, its
+files sit in that repository's baseline and leave it in the same change that moves them.
