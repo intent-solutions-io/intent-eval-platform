@@ -40,6 +40,7 @@ Per-repo changelogs:
 ### 2026-12-16
 
 - **intent-audit-harness [v3.1.0](https://github.com/jeremylongshore/intent-audit-harness/releases/tag/v3.1.0)**
+- **intent-eval-core [v0.13.0](https://github.com/jeremylongshore/intent-eval-core/releases/tag/v0.13.0)** — ci(review): retire the MiniMax review workflow (D237)
 
 ### 2026-12-07
 
