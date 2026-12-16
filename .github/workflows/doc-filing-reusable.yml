@@ -1,0 +1,78 @@
+name: doc-filing (reusable)
+
+# Fails a pull request that adds a document breaking the /doc-filing standard.
+#
+# A platform repo calls this workflow pinned to a commit of this repository and
+# passes the same commit as scanner_ref, so the scanner that runs is the one
+# that was reviewed. The caller commits its own frozen legacy list at
+# 000-docs/.filing-baseline.json: files named there stay as they are, every
+# other finding fails, and an entry whose file is gone or fixed must be removed
+# (the baseline only shrinks). A baseline that is missing or malformed fails
+# the job: a check that could not run has not passed.
+#
+# Caller:
+#   jobs:
+#     doc-filing:
+#       uses: intent-solutions-io/intent-eval-platform/.github/workflows/doc-filing-reusable.yml@<sha>
+#       with:
+#         scanner_ref: <the same sha>
+#         repo: <the caller's name in ecosystem.json>
+
+on:
+  workflow_call:
+    inputs:
+      scanner_ref:
+        description: Full commit SHA of intent-eval-platform that holds the scanner to run.
+        required: true
+        type: string
+      repo:
+        description: The caller's name in ecosystem.json, so its own folder rules apply.
+        required: true
+        type: string
+      baseline:
+        description: Path of the caller's frozen legacy list.
+        required: false
+        default: 000-docs/.filing-baseline.json
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: doc-filing
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate the scanner pin
+        shell: bash
+        env:
+          SCANNER_REF: ${{ inputs.scanner_ref }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$SCANNER_REF" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::scanner_ref must be a full 40-character lowercase commit SHA"
+            exit 1
+          fi
+
+      - name: Checkout the caller repository
+        uses: actions/checkout@v7
+
+      - name: Checkout the scanner at its pinned commit
+        uses: actions/checkout@v7
+        with:
+          repository: intent-solutions-io/intent-eval-platform
+          ref: ${{ inputs.scanner_ref }}
+          path: .doc-filing/intent-eval-platform
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Scan 000-docs against the standard and the frozen legacy list
+        shell: bash
+        env:
+          REPO_NAME: ${{ inputs.repo }}
+          BASELINE: ${{ inputs.baseline }}
+        run: |
+          set -euo pipefail
+          python3 .doc-filing/intent-eval-platform/scripts/doc_filing_scan.py \
+            --path . --repo "$REPO_NAME" --baseline "$BASELINE" --check
