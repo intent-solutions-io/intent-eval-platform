@@ -32,7 +32,7 @@
  */
 import { execFile, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -230,17 +230,18 @@ export async function acquirePlugin(env, workdir, timeout) {
   if (`sha512-${createHash('sha512').update(bytes).digest('base64')}` !== PLUGIN.integrity) {
     throw refused(`the plugin package does not match the pinned integrity of ${PLUGIN.name}@${PLUGIN.version}; it was not run`);
   }
-  const archive = join(workdir, 'plugin.tgz');
+  // Only bytes that matched the pin reach this point. They go to tar on stdin; no archive is written.
   const target = join(workdir, 'plugin');
   mkdirSync(target, { recursive: true });
-  writeFileSync(archive, bytes);
   await new Promise((resolve, reject) => {
-    execFile(
+    const tar = execFile(
       'tar',
-      ['-xzf', archive, '-C', target, '--no-same-owner'],
+      ['-xzf', '-', '-C', target, '--no-same-owner'],
       { env: { PATH: env.PATH || '/usr/local/bin:/usr/bin:/bin' }, timeout: GATE_TIMEOUT_MS },
       (error) => (error ? reject(skipped('the plugin package could not be unpacked')) : resolve()),
     );
+    tar.stdin.on('error', () => {});
+    tar.stdin.end(bytes);
   });
   let manifest;
   try {

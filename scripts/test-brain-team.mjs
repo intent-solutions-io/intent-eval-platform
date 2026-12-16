@@ -6,8 +6,8 @@
 // Two kinds of MCP server stand behind the launcher:
 //   - the real plugin package, at the launcher's pinned version, unpacked only
 //     after its sha512 matched the pin. These tests need the package: they use
-//     BRAIN_PLUGIN_TARBALL when it names one, otherwise they download it, and
-//     they skip with a message when it cannot be fetched (offline).
+//     BRAIN_PLUGIN_TARBALL when it names one, otherwise they fetch it with
+//     `npm pack`, and they skip with a message when that fails (offline).
 //   - a fake MCP server written by this file. Those tests always run.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -55,14 +55,20 @@ before(async () => {
   if (local && existsSync(local)) {
     pluginTarball = local;
   } else {
-    try {
-      const response = await fetch(PLUGIN.tarball, { signal: AbortSignal.timeout(30000) });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      pluginTarball = join(scratch, 'plugin.tgz');
-      writeFileSync(pluginTarball, Buffer.from(await response.arrayBuffer()));
-    } catch (error) {
-      // Only a failed download skips. A package that arrives with the wrong hash fails below.
-      pluginSkip = `the pinned plugin package (${PLUGIN.name}@${PLUGIN.version}) is not available, probably offline: ${error.message}`;
+    // npm fetches the pinned release into the scratch directory. Only a failed fetch skips:
+    // a package that arrives with the wrong hash fails in acquirePlugin below.
+    const packed = await new Promise((resolve) => {
+      const child = spawn('npm', ['pack', `${PLUGIN.name}@${PLUGIN.version}`, '--pack-destination', scratch, '--silent', '--ignore-scripts'], {
+        env: { PATH: process.env.PATH, HOME: scratch, npm_config_cache: join(scratch, 'npm-cache') },
+        stdio: 'ignore',
+        timeout: 60000,
+      });
+      child.on('error', () => resolve(false));
+      child.on('close', (code) => resolve(code === 0));
+    });
+    pluginTarball = join(scratch, `${PLUGIN.name}-${PLUGIN.version}.tgz`);
+    if (!packed || !existsSync(pluginTarball)) {
+      pluginSkip = `the pinned plugin package (${PLUGIN.name}@${PLUGIN.version}) could not be fetched with npm pack, probably offline`;
       return;
     }
   }
