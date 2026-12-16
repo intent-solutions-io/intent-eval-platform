@@ -37,6 +37,10 @@ Per-repo changelogs:
 
 <!-- AUTO:BEGIN -->
 
+### 2026-12-16
+
+- **intent-audit-harness [v3.1.0](https://github.com/jeremylongshore/intent-audit-harness/releases/tag/v3.1.0)**
+
 ### 2026-12-07
 
 - **@intentsolutions/audit-harness [3.0.0](https://www.npmjs.com/package/@intentsolutions/audit-harness/v/3.0.0)**
