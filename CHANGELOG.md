@@ -39,6 +39,7 @@ Per-repo changelogs:
 
 ### 2026-12-17
 
+- **intent-eval-core [v0.14.0](https://github.com/jeremylongshore/intent-eval-core/releases/tag/v0.14.0)** — ci(doc-filing): enforce the filing standard on new documents and correct the stale review guidance
 - **intent-rollout-gate [v1.2.0](https://github.com/jeremylongshore/intent-rollout-gate/releases/tag/v1.2.0)** — ci(review): retire the MiniMax review workflow (D237)
 
 ### 2026-12-16
