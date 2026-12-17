@@ -1,0 +1,345 @@
+{
+  "schema": "release-decision-controls-rerun/1",
+  "gate": {
+    "tag": "v1.2.0",
+    "commit": "a04758ecbabf19d345193dfb83986c641f53c102",
+    "dist_sha256": "7fc87e9583cfa6bec1c74c531ba31fd3153648f0300946b2d6a931d102ce2500"
+  },
+  "frozen_inputs": "../release-decision-controls-2026-12-12",
+  "policy_production_sha256": "09e0ee7b5451b61265b44cd58fbbe9c97c259990e150dba6560549e01c19f1a1",
+  "controls": {
+    "allow-baseline": {
+      "class": "allow",
+      "gate_v1_1_0": "allow",
+      "compatibility": {
+        "decision": "allow",
+        "verification_status": "verified",
+        "reasons": []
+      },
+      "production": {
+        "decision": "allow",
+        "verification_status": "verified",
+        "reasons": []
+      }
+    },
+    "allow-optional-advisory": {
+      "class": "allow",
+      "gate_v1_1_0": "allow",
+      "compatibility": {
+        "decision": "allow",
+        "verification_status": "verified",
+        "reasons": []
+      },
+      "production": {
+        "decision": "allow",
+        "verification_status": "verified",
+        "reasons": []
+      }
+    },
+    "allow-descriptive-metadata": {
+      "class": "allow",
+      "gate_v1_1_0": "allow",
+      "compatibility": {
+        "decision": "allow",
+        "verification_status": "verified",
+        "reasons": []
+      },
+      "production": {
+        "decision": "allow",
+        "verification_status": "verified",
+        "reasons": []
+      }
+    },
+    "refuse-tampered-payload": {
+      "class": "refuse",
+      "gate_v1_1_0": "block",
+      "compatibility": {
+        "decision": "block",
+        "verification_status": "failed",
+        "reasons": [
+          "Evidence authentication or signed artifact format failed (signature-invalid at row 1)"
+        ]
+      },
+      "production": {
+        "decision": "block",
+        "verification_status": "failed",
+        "reasons": [
+          "Evidence authentication or signed artifact format failed (signature-invalid at row 1)"
+        ]
+      }
+    },
+    "refuse-untrusted-signer": {
+      "class": "refuse",
+      "gate_v1_1_0": "block",
+      "compatibility": {
+        "decision": "block",
+        "verification_status": "failed",
+        "reasons": [
+          "Evidence authentication or signed artifact format failed (signature-invalid at row 1)"
+        ]
+      },
+      "production": {
+        "decision": "block",
+        "verification_status": "failed",
+        "reasons": [
+          "Evidence authentication or signed artifact format failed (signature-invalid at row 1)"
+        ]
+      }
+    },
+    "refuse-swapped-signature": {
+      "class": "refuse",
+      "gate_v1_1_0": "block",
+      "compatibility": {
+        "decision": "block",
+        "verification_status": "failed",
+        "reasons": [
+          "Evidence authentication or signed artifact format failed (signature-invalid at row 1)"
+        ]
+      },
+      "production": {
+        "decision": "block",
+        "verification_status": "failed",
+        "reasons": [
+          "Evidence authentication or signed artifact format failed (signature-invalid at row 1)"
+        ]
+      }
+    },
+    "refuse-unsigned-row": {
+      "class": "refuse",
+      "gate_v1_1_0": "block",
+      "compatibility": {
+        "decision": "block",
+        "verification_status": "failed",
+        "reasons": [
+          "Evidence authentication or signed artifact format failed (signature-missing at row 1)"
+        ]
+      },
+      "production": {
+        "decision": "block",
+        "verification_status": "failed",
+        "reasons": [
+          "Evidence authentication or signed artifact format failed (signature-missing at row 1)"
+        ]
+      }
+    },
+    "refuse-subject-name-mismatch": {
+      "class": "refuse",
+      "gate_v1_1_0": "block",
+      "compatibility": {
+        "decision": "block",
+        "verification_status": "failed",
+        "reasons": [
+          "Evidence authentication or signed artifact format failed (subject-binding at row 1)"
+        ]
+      },
+      "production": {
+        "decision": "block",
+        "verification_status": "failed",
+        "reasons": [
+          "Evidence authentication or signed artifact format failed (subject-binding at row 1)"
+        ]
+      }
+    },
+    "refuse-input-hash-mismatch": {
+      "class": "refuse",
+      "gate_v1_1_0": "block",
+      "compatibility": {
+        "decision": "block",
+        "verification_status": "failed",
+        "reasons": [
+          "Evidence authentication or signed artifact format failed (subject-binding at row 1)"
+        ]
+      },
+      "production": {
+        "decision": "block",
+        "verification_status": "failed",
+        "reasons": [
+          "Evidence authentication or signed artifact format failed (subject-binding at row 1)"
+        ]
+      }
+    },
+    "refuse-missing-required": {
+      "class": "refuse",
+      "gate_v1_1_0": "block",
+      "compatibility": {
+        "decision": "block",
+        "verification_status": "verified",
+        "reasons": [
+          "required gate 'bench:ci:test' missing from bundle"
+        ]
+      },
+      "production": {
+        "decision": "block",
+        "verification_status": "verified",
+        "reasons": [
+          "expected-artifact-digests names gate 'bench:ci:test', but the evidence has no gate-result/v1 row for it"
+        ]
+      }
+    },
+    "refuse-required-error": {
+      "class": "refuse",
+      "gate_v1_1_0": "block",
+      "compatibility": {
+        "decision": "block",
+        "verification_status": "verified",
+        "reasons": [
+          "forbidden decision 'error' from gate 'bench:ci:test' at index 1",
+          "required gate 'bench:ci:test' present but not passing ('bench:ci:test'=error)"
+        ]
+      },
+      "production": {
+        "decision": "block",
+        "verification_status": "verified",
+        "reasons": [
+          "forbidden decision 'error' from gate 'bench:ci:test' at index 1",
+          "required gate 'bench:ci:test' present but not passing ('bench:ci:test'=error)"
+        ]
+      }
+    },
+    "refuse-required-fail": {
+      "class": "refuse",
+      "gate_v1_1_0": "block",
+      "compatibility": {
+        "decision": "block",
+        "verification_status": "verified",
+        "reasons": [
+          "forbidden decision 'fail' from gate 'bench:ci:test' at index 1",
+          "required gate 'bench:ci:test' present but not passing ('bench:ci:test'=fail)"
+        ]
+      },
+      "production": {
+        "decision": "block",
+        "verification_status": "verified",
+        "reasons": [
+          "forbidden decision 'fail' from gate 'bench:ci:test' at index 1",
+          "required gate 'bench:ci:test' present but not passing ('bench:ci:test'=fail)"
+        ]
+      }
+    },
+    "refuse-required-advisory": {
+      "class": "refuse",
+      "gate_v1_1_0": "block",
+      "compatibility": {
+        "decision": "block",
+        "verification_status": "verified",
+        "reasons": [
+          "required gate 'bench:ci:test' present but not passing ('bench:ci:test'=advisory)"
+        ]
+      },
+      "production": {
+        "decision": "block",
+        "verification_status": "verified",
+        "reasons": [
+          "required gate 'bench:ci:test' present but not passing ('bench:ci:test'=advisory)"
+        ]
+      }
+    },
+    "refuse-stub-metadata-on-required": {
+      "class": "refuse",
+      "gate_v1_1_0": "block",
+      "compatibility": {
+        "decision": "block",
+        "verification_status": "verified",
+        "reasons": [
+          "forbidden provider 'stub' on gate 'bench:ci:test' at index 1 (forbid_providers)"
+        ]
+      },
+      "production": {
+        "decision": "block",
+        "verification_status": "verified",
+        "reasons": [
+          "forbidden provider 'stub' on gate 'bench:ci:test' at index 1 (forbid_providers)"
+        ]
+      }
+    },
+    "refuse-wrong-predicate-type": {
+      "class": "refuse",
+      "gate_v1_1_0": "block",
+      "compatibility": {
+        "decision": "block",
+        "verification_status": "failed",
+        "reasons": [
+          "Evidence authentication or signed artifact format failed (statement-unsupported at row 1)"
+        ]
+      },
+      "production": {
+        "decision": "block",
+        "verification_status": "failed",
+        "reasons": [
+          "Evidence authentication or signed artifact format failed (statement-unsupported at row 1)"
+        ]
+      }
+    },
+    "gap-unknown-later-field": {
+      "class": "gap",
+      "gate_v1_1_0": "block",
+      "compatibility": {
+        "decision": "allow",
+        "verification_status": "verified",
+        "reasons": []
+      },
+      "production": {
+        "decision": "allow",
+        "verification_status": "verified",
+        "reasons": []
+      }
+    },
+    "gap-wrong-revision": {
+      "class": "gap",
+      "gate_v1_1_0": "allow",
+      "compatibility": {
+        "decision": "allow",
+        "verification_status": "verified",
+        "reasons": []
+      },
+      "production": {
+        "decision": "block",
+        "verification_status": "verified",
+        "reasons": [
+          "gate 'bench:ci:test' at index 1 has commit_sha cccccccccccccccccccccccccccccccccccccccc, not the expected release commit bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb (expected-commit-sha)"
+        ]
+      }
+    },
+    "gap-wrong-artifact": {
+      "class": "gap",
+      "gate_v1_1_0": "allow",
+      "compatibility": {
+        "decision": "allow",
+        "verification_status": "verified",
+        "reasons": []
+      },
+      "production": {
+        "decision": "block",
+        "verification_status": "verified",
+        "reasons": [
+          "gate 'bench:ci:test' at index 1 has subject digest e1441d1fe90bd97b6a34d8c8321efa2d23fd93a4e6f5e3ba0328fabdaeb88aa4, not the expected artifact digest 9e1755e55279a6ee27db25a4a118ad2252e7d5c3e460c56fb79cd4aeaf616f40 (expected-artifact-digests)",
+          "gate 'bench:ci:test' at index 1 has input_hash sha256:e1441d1fe90bd97b6a34d8c8321efa2d23fd93a4e6f5e3ba0328fabdaeb88aa4, not the expected artifact digest sha256:9e1755e55279a6ee27db25a4a118ad2252e7d5c3e460c56fb79cd4aeaf616f40 (expected-artifact-digests)"
+        ]
+      }
+    },
+    "gap-required-pass-nothing-evaluated": {
+      "class": "gap",
+      "gate_v1_1_0": "allow",
+      "compatibility": {
+        "decision": "allow",
+        "verification_status": "verified",
+        "reasons": []
+      },
+      "production": {
+        "decision": "block",
+        "verification_status": "verified",
+        "reasons": [
+          "required gate 'bench:ci:test' passed without evaluating any coverage dimension ('bench:ci:test')"
+        ]
+      }
+    }
+  },
+  "production_unbound": {
+    "decision": "block",
+    "verification_status": "verified",
+    "reasons": [
+      "expected-commit-sha is required by require-revision-binding, but no expected release commit was supplied",
+      "expected-artifact-digests is required by require-artifact-binding, but no expected artifact digest was supplied"
+    ]
+  }
+}
