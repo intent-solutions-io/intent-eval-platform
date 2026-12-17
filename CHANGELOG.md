@@ -37,8 +37,15 @@ Per-repo changelogs:
 
 <!-- AUTO:BEGIN -->
 
+### 2026-12-17
+
+- **intent-rollout-gate [v1.2.0](https://github.com/jeremylongshore/intent-rollout-gate/releases/tag/v1.2.0)** — ci(review): retire the MiniMax review workflow (D237)
+
 ### 2026-12-16
 
+- **@intentsolutions/audit-harness [3.1.0](https://www.npmjs.com/package/@intentsolutions/audit-harness/v/3.1.0)**
+- **@intentsolutions/core [0.13.0](https://www.npmjs.com/package/@intentsolutions/core/v/0.13.0)**
+- **@intentsolutions/rollout-gate [2.4.0](https://www.npmjs.com/package/@intentsolutions/rollout-gate/v/2.4.0)**
 - **intent-audit-harness [v3.1.0](https://github.com/jeremylongshore/intent-audit-harness/releases/tag/v3.1.0)**
 - **intent-eval-core [v0.13.0](https://github.com/jeremylongshore/intent-eval-core/releases/tag/v0.13.0)** — ci(review): retire the MiniMax review workflow (D237)
 
