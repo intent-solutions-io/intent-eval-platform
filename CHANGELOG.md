@@ -43,6 +43,7 @@ Per-repo changelogs:
 - **@intentsolutions/rollout-gate [2.5.0](https://www.npmjs.com/package/@intentsolutions/rollout-gate/v/2.5.0)**
 - **intent-eval-core [v0.14.0](https://github.com/jeremylongshore/intent-eval-core/releases/tag/v0.14.0)** — ci(doc-filing): enforce the filing standard on new documents and correct the stale review guidance
 - **intent-rollout-gate [v1.2.0](https://github.com/jeremylongshore/intent-rollout-gate/releases/tag/v1.2.0)** — ci(review): retire the MiniMax review workflow (D237)
+- **intent-rollout-gate [v1.3.0](https://github.com/jeremylongshore/intent-rollout-gate/releases/tag/v1.3.0)** — chore(release-gate): adopt the v1.2.0 Action and bind the revision inside it
 
 ### 2026-12-16
 
